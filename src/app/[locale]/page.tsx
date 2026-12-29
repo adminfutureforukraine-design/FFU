@@ -147,6 +147,7 @@ export default async function Home() {
               <p className="max-w-prose leading-relaxed text-body">{donio("text")}</p>
             </div>
             {/* Widget mění výšku podle šířky (změřeno: 814 px při 354 px, 630 px při 592 px, 418 px od 1060 px).
+                Jen breakpointy v px: sm: je v rem a Tailwind by ho seřadil až za ně, takže by přebil širokou verzi.
                 Výška má malou rezervu, aby nebylo potřeba rolovat uvnitř rámu. */}
             <iframe
               src={fund.donio}
@@ -154,7 +155,7 @@ export default async function Home() {
               loading="lazy"
               sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation"
               referrerPolicy="strict-origin-when-cross-origin"
-              className="reveal block h-[870px] w-full overflow-hidden rounded-card border border-line bg-white min-[400px]:h-[830px] min-[456px]:h-[720px] min-[486px]:h-[690px] min-[556px]:h-[665px] sm:h-[665px] min-[708px]:h-[645px] min-[1108px]:h-[450px]"
+              className="reveal block h-[870px] w-full overflow-hidden rounded-card border border-line bg-white min-[400px]:h-[830px] min-[456px]:h-[720px] min-[486px]:h-[690px] min-[556px]:h-[665px] min-[708px]:h-[645px] min-[1108px]:h-[450px]"
             />
           </div>
         </section>
