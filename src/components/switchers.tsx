@@ -6,7 +6,7 @@ import { Link, routing, usePathname } from "@/i18n/routing";
 import type { Currency } from "@/lib/db/types";
 
 const NAMES = { cs: "Čeština", en: "English", uk: "Українська" };
-const item = "inline-flex min-h-8 min-w-9 items-center justify-center rounded-md border px-2.5 font-bold transition-colors";
+const item = "inline-flex min-h-10 min-w-10 items-center justify-center rounded-md border px-2.5 font-bold transition-colors";
 const on = "border-line bg-white text-ink";
 const off = "border-transparent text-muted hover:bg-track";
 

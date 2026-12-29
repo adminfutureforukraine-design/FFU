@@ -193,5 +193,37 @@
     "completed": "Completed campaigns",
     "all": "All achievements",
     "fromCampaign": "From the campaign {title}"
+  },
+  "homeFaq": {
+    "title": "Frequently asked questions",
+    "q1": "Will I get a donation receipt?",
+    "a1": "Yes. When you pay on the website, just tick that you want a receipt and fill in your name and address. If you send money by bank transfer, write to us with your name, address, the amount and the date of payment.",
+    "q2": "Can I deduct my donation from taxes?",
+    "a2": "Yes, if you meet the conditions of Czech income tax law. The donation receipt serves as proof.",
+    "q3": "Do you sign donation agreements?",
+    "a3": "Yes, with individuals, companies and organisations. Just write to us.",
+    "q4": "What details do you need for a receipt or an agreement?",
+    "a4": "From individuals: name, address and payment details. From companies or organisations: name, registered office, company ID and payment details.",
+    "q5": "Can I give regularly?",
+    "a5": "Yes, by a standing order of any amount to the fund's account.",
+    "q6": "Can I choose what my donation is used for?",
+    "a6": "Yes. On the website you choose a specific campaign. If you want to support another purpose, please agree it with us in advance.",
+    "q7": "Can companies donate too?",
+    "a7": "Yes. We issue donation agreements and receipts to companies.",
+    "q8": "Can I give in euros or from abroad?",
+    "a8": "Yes. On the website you can pay by card in euros, and bank transfers go to the IBAN shown with each campaign.",
+    "q9": "Does the QR code contain a fixed amount?",
+    "a9": "No. You choose the amount yourself in your banking app.",
+    "q10": "Can I give anonymously?",
+    "a10": "Yes. When paying on the website, tick that you don't want your name shown. For a receipt or an agreement, however, we need your details.",
+    "q11": "How will I know what the money was used for?",
+    "a11": "We publish updates for every campaign, and you'll find the results under What we achieved.",
+    "q12": "Can I help in ways other than money?",
+    "a12": "Yes, for example with material or professional help, or by involving your company. Write to us."
+  },
+  "donio": {
+    "title": "You can also give via Donio",
+    "text": "The fund also has a campaign on Donio, a Czech donation platform.",
+    "frame": "Future for Ukraine campaign on Donio"
   }
 }

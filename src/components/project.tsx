@@ -29,11 +29,15 @@ export async function ProjectCard({ project, heading: H = "h3" }: { project: Pro
   const done = project.status === "completed";
   const href = { pathname: "/sbirky/[slug]", params: { slug: project.slug } } as const;
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-card border border-line bg-white transition-[box-shadow,border-color] hover:border-field hover:shadow-panel" data-testid="card">
-      <Photo src={project.cover} label={t("photo")} className="aspect-3/2 object-[50%_10%]" />
+    // Celá karta je odkaz: odkaz v nadpisu se roztáhne přes kartu (after:inset-0), tlačítko je jen vizuální.
+    // Čtečka obrazovky tak slyší jeden odkaz s názvem sbírky, ne dva.
+    <article className="group relative flex cursor-pointer flex-col overflow-hidden rounded-card border border-line bg-white transition-[box-shadow,border-color,transform] hover:border-field hover:shadow-panel active:scale-[.99] has-[a:focus-visible]:outline-3 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-blue" data-testid="card">
+      <Photo src={project.cover} label={t("photo")} className="aspect-16/9 object-[50%_20%] sm:aspect-3/2" />
       {done && <span className="absolute top-3 left-3 rounded-md bg-white px-2.5 py-1 text-[13px] font-bold text-success">✓ {t("fulfilled")}</span>}
       <div className="flex flex-1 flex-col gap-3 p-5">
-        <H className="text-xl" lang={title.fallback ? "cs" : undefined}>{title.text}</H>
+        <H className="text-xl" lang={title.fallback ? "cs" : undefined}>
+          <Link href={href} className="outline-none after:absolute after:inset-0 after:content-['']">{title.text}</Link>
+        </H>
         <p className="text-[15px] leading-normal text-body" lang={summary.fallback ? "cs" : undefined}>{summary.text}</p>
         <div className="mt-auto flex flex-col gap-3 pt-1">
           <Progress project={project} />
@@ -41,9 +45,9 @@ export async function ProjectCard({ project, heading: H = "h3" }: { project: Pro
             <strong>{t("of", { raised: show(project.raised), goal: show(project.goal) })}</strong>
             <span className="shrink-0 text-muted">{t("gifts", { count: project.donors })}</span>
           </div>
-          <Link href={href} className={`btn ${done ? "btn-outline" : "btn-primary"}`} aria-label={`${done ? t("seeResult") : (await getTranslations("nav"))("donate")}: ${title.text}`}>
+          <span aria-hidden="true" className={`btn ${done ? "btn-outline group-hover:bg-tint" : "btn-primary group-hover:bg-accent-hover"}`}>
             {done ? t("seeResult") : (await getTranslations("nav"))("donate")}
-          </Link>
+          </span>
         </div>
       </div>
     </article>

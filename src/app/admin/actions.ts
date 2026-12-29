@@ -151,6 +151,11 @@ const Settings = z.object({
   accountLabel: text(60),
   facebook: url,
   instagram: url,
+  x: url,
+  // Jen widget z Donia: obsah z cizí adresy by se na webu zobrazil v rámu.
+  donio: z.union([z.literal(""), z.string().trim().regex(/^https:\/\/donio\.cz\/widget2?\/\d{1,10}$/)]),
+  heroImage: z.string().max(4_000_000),
+  founderImage: z.string().max(4_000_000),
   about: localized(2000),
 });
 export type SettingsInput = z.input<typeof Settings>;
@@ -158,7 +163,7 @@ export type SettingsInput = z.input<typeof Settings>;
 const SETTINGS_FIELD: Record<string, string> = {
   name: "Název fondu", companyId: "IČO (8 číslic)", address: "Adresa", email: "E-mail", phone: "Telefon",
   statute: "Odkaz na statut", reports: "Odkaz na výroční zprávy", iban: "IBAN", accountLabel: "Číslo účtu",
-  facebook: "Facebook", instagram: "Instagram", about: "Kdo za fondem stojí",
+  facebook: "Facebook", instagram: "Instagram", x: "X", donio: "Widget Donio", heroImage: "Úvodní fotka", founderImage: "Fotka zakladatele", about: "Kdo za fondem stojí",
 };
 
 export async function saveSettings(input: SettingsInput): Promise<{ error: string } | { saved: SettingsData }> {
@@ -166,9 +171,11 @@ export async function saveSettings(input: SettingsInput): Promise<{ error: strin
   const parsed = Settings.safeParse(input);
   if (!parsed.success) {
     const field = SETTINGS_FIELD[String(parsed.error.issues[0].path[0])] ?? "formuláře";
-    return { error: `Zkontrolujte pole ${field}.${field.startsWith("Odkaz") || ["Facebook", "Instagram"].includes(field) ? " Odkaz musí začínat https://." : ""}` };
+    const why = field === "Widget Donio" ? " Vložte odkaz ve tvaru https://donio.cz/widget2/40060." : field.startsWith("Odkaz") || ["Facebook", "Instagram", "X"].includes(field) ? " Odkaz musí začínat https://." : "";
+    return { error: `Zkontrolujte pole ${field}.${why}` };
   }
   const s = parsed.data;
+  if (!okImage(s.heroImage) || !okImage(s.founderImage)) return { error: "Fotku nahrajte znovu." };
   const iban = s.iban.replace(/\s/g, "").toUpperCase();
   if (iban && !validIban(iban)) return { error: "IBAN nesedí, nejspíš je v něm překlep. Opište ho z výpisu z banky." };
   if (!iban && s.accountLabel) return { error: "K číslu účtu vyplňte i IBAN, z něj se tvoří QR kód." };

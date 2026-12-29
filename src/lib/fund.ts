@@ -16,6 +16,10 @@ const DEFAULTS: Settings = {
   accountLabel: "",
   facebook: "",
   instagram: "",
+  x: "",
+  donio: "",
+  heroImage: "",
+  founderImage: "",
   about: {},
 };
 

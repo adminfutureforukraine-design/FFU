@@ -193,5 +193,37 @@
     "completed": "Dokončené sbírky",
     "all": "Všechny úspěchy",
     "fromCampaign": "Ze sbírky {title}"
+  },
+  "homeFaq": {
+    "title": "Nejčastější dotazy",
+    "q1": "Dostanu potvrzení o daru?",
+    "a1": "Ano. Při platbě na webu stačí zaškrtnout, že potvrzení chcete, a vyplnit jméno a adresu. Když posíláte peníze převodem, napište nám jméno, adresu, částku a datum platby.",
+    "q2": "Můžu si dar odečíst z daní?",
+    "a2": "Ano, pokud splníte podmínky zákona o daních z příjmů. Jako doklad slouží potvrzení o daru.",
+    "q3": "Uzavíráte darovací smlouvy?",
+    "a3": "Ano, s jednotlivci, firmami i organizacemi. Stačí nám napsat.",
+    "q4": "Jaké údaje potřebujete k potvrzení nebo smlouvě?",
+    "a4": "Od jednotlivce jméno, adresu a údaje o platbě. Od firmy nebo organizace název, sídlo, IČO a údaje o platbě.",
+    "q5": "Můžu přispívat pravidelně?",
+    "a5": "Ano, trvalým příkazem v jakékoli výši na účet fondu.",
+    "q6": "Můžu určit, na co se můj dar použije?",
+    "a6": "Ano. Na webu vyberete konkrétní sbírku. Pokud chcete podpořit jiný účel, domluvte se s námi předem.",
+    "q7": "Můžou přispět i firmy?",
+    "a7": "Ano. Firmám vystavíme darovací smlouvu i potvrzení o daru.",
+    "q8": "Můžu přispět v eurech nebo ze zahraničí?",
+    "a8": "Ano. Na webu zaplatíte kartou i v eurech, převodem pošlete dar na IBAN uvedený u sbírky.",
+    "q9": "Je v QR kódu pevná částka?",
+    "a9": "Ne. Částku si zvolíte sami v bankovní aplikaci.",
+    "q10": "Můžu přispět anonymně?",
+    "a10": "Ano. Při platbě na webu zaškrtněte, že nechcete zobrazit jméno. K potvrzení o daru nebo smlouvě ale vaše údaje potřebujeme.",
+    "q11": "Jak se dozvím, na co peníze šly?",
+    "a11": "U každé sbírky zveřejňujeme novinky a výsledky najdete v části Co se podařilo.",
+    "q12": "Můžu pomoct i jinak než penězi?",
+    "a12": "Ano, třeba materiální nebo odbornou pomocí, případně zapojením vaší firmy. Napište nám."
+  },
+  "donio": {
+    "title": "Přispějte i přes Donio",
+    "text": "Fond má sbírku také na Doniu, české platformě pro dárcovství.",
+    "frame": "Sbírka Future for Ukraine na Doniu"
   }
 }

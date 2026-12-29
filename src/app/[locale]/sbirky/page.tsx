@@ -28,10 +28,10 @@ export default async function Campaigns({ searchParams }: { searchParams: Promis
         <h1 className="text-4xl sm:text-[56px]">{t("title")}</h1>
         <p className="max-w-[680px] text-base sm:text-lg leading-normal text-body">{t("lead")}</p>
       </div>
-      <nav aria-label={t("filter")} className="flex flex-wrap gap-2">
+      <nav aria-label={t("filter")} className="-mx-[18px] flex gap-2 overflow-x-auto px-[18px] [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
         {filters.map((f) => (
           <Link key={f.label} href={{ pathname: "/sbirky", query: f.key ? { stav: f.key } : {} }} aria-current={f === current ? "page" : undefined}
-            className={`inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-bold transition-colors sm:px-5 ${f === current ? "border-ink bg-ink text-white" : "border-line hover:bg-soft"}`}>
+            className={`inline-flex min-h-11 shrink-0 items-center rounded-full whitespace-nowrap border px-4 text-sm font-bold transition-colors sm:px-5 ${f === current ? "border-ink bg-ink text-white" : "border-line hover:bg-soft"}`}>
             {f.label} ({f.list.length})
           </Link>
         ))}
