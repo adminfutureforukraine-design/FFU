@@ -2,7 +2,7 @@ import { hasLocale } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { ImageResponse } from "next/og";
 import { routing } from "@/i18n/routing";
-import { BRAND, ogFont, ogSize } from "@/lib/brand";
+import { BRAND, ogFont, ogLogo, ogSize } from "@/lib/brand";
 
 export const size = ogSize;
 export const contentType = "image/png";
@@ -16,7 +16,7 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 72, background: BRAND.ink, color: "#fff", fontFamily: "Noto Sans", fontWeight: 700 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 20, fontSize: 32 }}><div style={{ width: 56, height: 12, background: BRAND.accent }} />Future for Ukraine</div>
+        <img src={await ogLogo()} width={236} height={93} alt="Future for Ukraine" />
         <div style={{ display: "flex", fontSize: 68, lineHeight: 1.15 }}>{t("home.title")}</div>
         <div style={{ display: "flex" }}><div style={{ display: "flex", padding: "18px 36px", borderRadius: 14, background: BRAND.accent, color: BRAND.onAccent, fontSize: 32 }}>{t("nav.donate")}</div></div>
       </div>
