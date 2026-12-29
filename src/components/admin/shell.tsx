@@ -17,6 +17,8 @@ export async function AdminShell({ title, action, children }: { title: string; a
             <Link href="/admin/uspechy">Úspěchy</Link>
             <Link href="/admin/udaje">Údaje fondu</Link>
             <Link href="/admin/dary">Dary</Link>
+            <Link href="/admin/obchod">E-shop</Link>
+            <Link href="/admin/objednavky">Objednávky</Link>
             {isDemo && <Link href="/admin/emaily">Testovací e-maily</Link>}
             <Link href="/cs">Zobrazit web</Link>
           </nav>

@@ -23,7 +23,7 @@ export function Switchers({ currency }: { currency: Currency }) {
   const router = useNextRouter();
   // Na neznámé adrese (404) není kam přepnout, proto úvodní stránka.
   const known = pathname in routing.pathnames ? pathname : "/";
-  const href = known === "/sbirky/[slug]" ? { pathname: known, params: { slug: params.slug ?? "" }, query } : { pathname: known, query };
+  const href = known === "/sbirky/[slug]" || known === "/obchod/[slug]" ? { pathname: known, params: { slug: params.slug ?? "" }, query } : { pathname: known, query };
 
   return (
     <>

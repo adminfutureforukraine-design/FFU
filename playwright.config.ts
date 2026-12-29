@@ -17,7 +17,7 @@ export default defineConfig({
   },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
-    { name: "mobil", use: { ...devices["Pixel 7"] }, testMatch: /(donate|pages)\.spec/ },
+    { name: "mobil", use: { ...devices["Pixel 7"] }, testMatch: /(donate|pages|shop)\.spec/ },
   ],
   webServer: {
     command: `npx next start -p ${port}`,

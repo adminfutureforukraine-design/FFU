@@ -16,6 +16,11 @@ export const routing = defineRouting({
     "/uspechy": { cs: "/co-se-podarilo", en: "/achievements", uk: "/uspikhy" },
     "/platba-test": "/platba-test",
     "/ochrana-udaju": { cs: "/ochrana-udaju", en: "/privacy", uk: "/konfidentsiinist" },
+    "/obchod": { cs: "/obchod", en: "/shop", uk: "/mahazyn" },
+    "/obchod/[slug]": { cs: "/obchod/[slug]", en: "/shop/[slug]", uk: "/mahazyn/[slug]" },
+    "/kosik": { cs: "/kosik", en: "/cart", uk: "/koshyk" },
+    "/objednavka": { cs: "/objednavka", en: "/order", uk: "/zamovlennia" },
+    "/obchodni-podminky": { cs: "/obchodni-podminky", en: "/terms", uk: "/umovy" },
   },
 });
 

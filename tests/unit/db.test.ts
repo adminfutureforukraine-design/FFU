@@ -84,14 +84,14 @@ describe("soukromí a oprávnění", () => {
   it.each(["anon", "authenticated"])("role %s smí jen veřejné čtení", async (role) => {
     await pg.exec(`set role ${role}`);
     expect(await rpc<unknown[]>("public_projects")).toHaveLength(5);
-    for (const table of ["projects", "donors", "donations", "admins", "project_updates", "exchange_rates", "settings", "achievements"]) {
+    for (const table of ["projects", "donors", "donations", "admins", "project_updates", "exchange_rates", "settings", "achievements", "products", "orders"]) {
       await expect(pg.query(`select * from ${table}`)).rejects.toThrow("permission denied");
     }
     const { rows } = await pg.query<{ proname: string }>(
       `select proname from pg_proc where pronamespace = 'public'::regnamespace
        and has_function_privilege('${role}', oid, 'execute') order by 1`,
     );
-    expect(rows.map((r) => r.proname)).toEqual(["current_rate", "public_achievements", "public_project", "public_projects", "public_settings", "public_stats"]);
+    expect(rows.map((r) => r.proname)).toEqual(["current_rate", "public_achievements", "public_product", "public_products", "public_project", "public_projects", "public_settings", "public_stats"]);
   });
 
   it("server (service_role) projde celým tokem", async () => {
