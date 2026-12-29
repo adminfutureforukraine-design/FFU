@@ -156,7 +156,7 @@ export default async function Campaign({ params }: Props) {
         <section className="mt-6 flex flex-col gap-6 border-t border-line pt-9">
           <h2 className="text-[27px] sm:text-[38px]">{c("more")}</h2>
           {/* Na mobilu vodorovný pás s kartami (posun prstem), od tabletu mřížka. Stránka se tak zbytečně neprodlužuje. */}
-          <div className="-mx-[18px] grid snap-x snap-mandatory scroll-px-[18px] auto-cols-[82%] grid-flow-col gap-4 overflow-x-auto px-[18px] pb-2 [scrollbar-width:none] sm:mx-0 sm:auto-cols-auto sm:grid-flow-row sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 [&>*]:snap-start">
+          <div className="focus-strip -mx-[18px] grid snap-x snap-mandatory scroll-px-[18px] auto-cols-[82%] grid-flow-col gap-4 overflow-x-auto px-[18px] pb-2 [scrollbar-width:none] sm:mx-0 sm:auto-cols-auto sm:grid-flow-row sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 [&>*]:snap-start">
             {more.map((p) => <ProjectCard key={p.id} project={p} />)}
           </div>
         </section>

@@ -102,11 +102,11 @@ export function DonateForm({ currency, campaigns, slug, amount, demo }: Props) {
         </div>
       </div>
 
-      <div className="flex flex-col gap-1 text-[15px] [&_input[type=checkbox]]:size-5 [&_input[type=checkbox]]:shrink-0 [&_input[type=checkbox]]:accent-blue [&>label]:flex [&>label]:min-h-10 [&>label]:items-center [&>label]:gap-2.5">
-        <label><input type="checkbox" name="anonymous" /> {t("anonymous")}</label>
-        <label><input type="checkbox" name="receipt" checked={receipt} onChange={(ev) => setReceipt(ev.target.checked)} /> {t("receipt")}</label>
+      <div className="flex flex-col gap-1 text-[15px]">
+        <label className="check"><input type="checkbox" name="anonymous" /><Tick /> <span>{t("anonymous")}</span></label>
+        <label className="check"><input type="checkbox" name="receipt" checked={receipt} onChange={(ev) => setReceipt(ev.target.checked)} /><Tick /> <span>{t("receipt")}</span></label>
         {receipt && (
-          <div className="my-2 grid gap-4 rounded-card bg-soft p-4 sm:grid-cols-2">
+          <div className="menu-open my-2 grid gap-4 rounded-card bg-soft p-4 sm:grid-cols-2">
             {(["receiptName", "receiptId", "receiptAddress"] as const).map((f) => (
               <div key={f} className={`flex flex-col gap-1.5 ${f === "receiptAddress" ? "sm:col-span-2" : ""}`}>
                 <label htmlFor={f} className="font-bold">{t(f)} {f === "receiptId" && <span className="font-normal text-muted">({t("optional")})</span>}</label>
@@ -116,7 +116,7 @@ export function DonateForm({ currency, campaigns, slug, amount, demo }: Props) {
             {state.error === "receipt" && <div className="sm:col-span-2">{message}</div>}
           </div>
         )}
-        <label><input type="checkbox" name="consent" /> <span>{t("consent")}</span></label>
+        <label className="check"><input type="checkbox" name="consent" /><Tick /> <span>{t("consent")}</span></label>
       </div>
 
       {!inField && message}
@@ -126,5 +126,14 @@ export function DonateForm({ currency, campaigns, slug, amount, demo }: Props) {
         {demo ? t("testNote") : t("stripeNote")} <Link href="/ochrana-udaju" className="link">{t("privacy")}</Link>
       </p>
     </form>
+  );
+}
+
+/** Čtvereček s fajfkou, která se po zaškrtnutí nakreslí (viz .check v globals.css). */
+function Tick() {
+  return (
+    <span className="check-box" aria-hidden="true">
+      <svg viewBox="0 0 24 24" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5" pathLength="1" /></svg>
+    </span>
   );
 }

@@ -14,10 +14,10 @@ export async function AchievementCard({ item, heading: H = "h3" }: { item: Achie
   return (
     // S navázanou sbírkou je celá karta odkaz na ni (roztažený odkaz v nadpisu, viz ProjectCard).
     <article
-      className={`relative flex flex-col overflow-hidden rounded-card border border-line bg-white ${href ? "group cursor-pointer transition-[box-shadow,border-color,transform] hover:border-field hover:shadow-panel active:scale-[.99] has-[a:focus-visible]:outline-3 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-blue" : ""}`}
+      className={`reveal relative flex flex-col overflow-hidden rounded-card border border-line bg-white ${href ? "lift group cursor-pointer hover:border-field hover:shadow-panel has-[a:focus-visible]:outline-3 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-blue" : ""}`}
       data-testid="achievement"
     >
-      {item.image && <img src={item.image} alt="" className="aspect-16/9 w-full object-cover sm:aspect-3/2" />}
+      {item.image && <img src={item.image} alt="" className="card-photo aspect-16/9 w-full object-cover sm:aspect-3/2" />}
       <div className="flex flex-1 flex-col gap-2.5 p-5">
         <time dateTime={item.date} className="text-[13px] text-muted">{formatDate(item.date, locale)}</time>
         <H className="text-xl" lang={title.fallback ? "cs" : undefined}>
