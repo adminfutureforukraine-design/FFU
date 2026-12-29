@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import cs from "../../messages/cs.json";
 import en from "../../messages/en.json";
 import uk from "../../messages/uk.json";
-import { spayd } from "@/lib/bank";
+import { spayd, validIban } from "@/lib/bank";
 import { cleanHtml } from "@/lib/html";
 import { parseAmount, percent, pickText, showCzk } from "@/lib/money";
 import { allow } from "@/lib/rate-limit";
@@ -54,4 +54,13 @@ it("adresa z názvu", () => expect(slugify("Odminování & dekontaminace!")).toB
 it("limit pokusů se po minutě uvolní", () => {
   expect([1, 2, 3].map(() => allow("k", 2, 1000, 0))).toEqual([true, true, false]);
   expect(allow("k", 2, 1000, 1001)).toBe(true);
+});
+
+describe("IBAN", () => {
+  it("pozná platný a odhalí překlep", () => {
+    expect(validIban("CZ65 0800 0000 1920 0014 5399")).toBe(true);
+    expect(validIban("cz6508000000192000145399")).toBe(true);
+    expect(validIban("CZ65 0800 0000 1920 0014 5398")).toBe(false);
+    expect(validIban("123456789/0800")).toBe(false);
+  });
 });

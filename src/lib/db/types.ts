@@ -19,7 +19,7 @@ export type ProjectCard = {
   variableSymbol: string | null;
 };
 export type BudgetItem = { label: Localized; amount: number };
-export type ProjectUpdate = { id: string; date: string; title: Localized; body: Localized };
+export type ProjectUpdate = { id: string; date: string; title: Localized; body: Localized; image: string | null };
 export type ProjectDetail = ProjectCard & {
   description: Localized;
   budget: BudgetItem[];
@@ -32,6 +32,34 @@ export type AdminProject = ProjectCard & {
   updates: ProjectUpdate[];
   openingCzk: number;
   openingDonors: number;
+  hasDonations: boolean;
+};
+
+/** Údaje fondu z administrace. Prázdný řetězec znamená „nevyplněno“. */
+export type Settings = {
+  name: string;
+  companyId: string;
+  address: string;
+  email: string;
+  phone: string;
+  statute: string;
+  reports: string;
+  iban: string;
+  accountLabel: string;
+  facebook: string;
+  instagram: string;
+  about: Localized;
+};
+
+export type Achievement = {
+  id: string;
+  date: string;
+  title: Localized;
+  body: Localized;
+  image: string | null;
+  published: boolean;
+  projectId: string | null;
+  project: { slug: string; title: Localized } | null;
 };
 export type Stats = { raised: number; donors: number; completed: number };
 export type DonationResult = {

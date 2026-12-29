@@ -160,7 +160,9 @@
     "statute": "Statute",
     "reports": "Annual reports",
     "company": "Corporate donors",
-    "id": "Company ID"
+    "id": "Company ID",
+    "phone": "Phone",
+    "social": "Follow us"
   },
   "notFound": {
     "title": "Page not found",
@@ -183,5 +185,13 @@
     "ref": "Donation number: {id}",
     "sign": "Future for Ukraine foundation fund",
     "heading": "Thank you for helping."
+  },
+  "achievements": {
+    "title": "What we achieved",
+    "lead": "Concrete results of the help you made possible. The fund adds them as they happen.",
+    "empty": "Nothing here yet. The first results will appear soon.",
+    "completed": "Completed campaigns",
+    "all": "All achievements",
+    "fromCampaign": "From the campaign {title}"
   }
 }

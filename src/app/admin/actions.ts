@@ -3,7 +3,9 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAdmin, supabaseAuth } from "@/lib/admin";
+import { validIban } from "@/lib/bank";
 import { db } from "@/lib/db";
+import type { Settings as SettingsData } from "@/lib/db/types";
 import { isDemo, requireEnv } from "@/lib/env";
 import { cleanHtml } from "@/lib/html";
 import { slugify } from "@/lib/slug";
@@ -36,6 +38,10 @@ const FIELD: Record<string, string> = {
   openingCzk: "Vybráno mimo web", openingDonors: "Počet darů mimo web", cover: "Fotka", variableSymbol: "Variabilní symbol",
 };
 
+/** Fotka smí být jen z našeho úložiště, v testovací verzi i ukázková nebo vložená přímo. */
+const okImage = (url: string) =>
+  !url || /^(https:\/\/|data:image\/jpeg;base64,)/.test(url) || (isDemo && url.startsWith("/demo/"));
+
 export async function saveProject(input: ProjectInput): Promise<{ error: string } | { id: string }> {
   await requireAdmin();
   const parsed = Project.safeParse(input);
@@ -44,7 +50,7 @@ export async function saveProject(input: ProjectInput): Promise<{ error: string 
   if (!p.title.cs) return { error: "Vyplňte český název." };
   const slug = slugify(p.slug || p.title.cs);
   if (!slug) return { error: "Vyplňte adresu stránky, z názvu ji nejde vytvořit." };
-  if (p.cover && !/^(https:\/\/|data:image\/jpeg;base64,)/.test(p.cover) && !(isDemo && p.cover.startsWith("/demo/"))) return { error: "Fotku nahrajte znovu." };
+  if (!okImage(p.cover)) return { error: "Fotku nahrajte znovu." };
   try {
     return await db.saveProject({
       ...p,
@@ -81,19 +87,113 @@ export async function uploadCover(data: FormData): Promise<{ error: string } | {
   return { url: bucket.getPublicUrl(name).data.publicUrl };
 }
 
-export async function addUpdate(input: { projectId: string; date: string; title: Record<string, string>; body: Record<string, string> }) {
+export async function deleteProject(id: string): Promise<{ error?: string }> {
   await requireAdmin();
-  const parsed = z
-    .object({ projectId: z.uuid(), date: z.iso.date(), title: localized(150), body: localized(3000) })
-    .safeParse(input);
+  try {
+    await db.deleteProject(z.uuid().parse(id));
+  } catch (e) {
+    if (String(e).includes("project_has_donations")) return { error: "Sbírka už má dary, smazat ji nejde. Přepněte ji do konceptu, tím zmizí z webu." };
+    throw e;
+  }
+  redirect("/admin");
+}
+
+const Update = z.object({
+  id: z.uuid().nullable(),
+  projectId: z.uuid(),
+  date: z.iso.date(),
+  title: localized(150),
+  body: localized(3000),
+  image: z.string().max(4_000_000),
+});
+export type UpdateInput = z.input<typeof Update>;
+
+export async function saveUpdate(input: UpdateInput): Promise<{ error?: string }> {
+  await requireAdmin();
+  const parsed = Update.safeParse(input);
   if (!parsed.success || !parsed.data.title.cs) return { error: "Vyplňte datum a český nadpis." };
-  await db.addUpdate({ ...parsed.data, title: filled(parsed.data.title), body: filled(parsed.data.body) });
+  const u = parsed.data;
+  if (!okImage(u.image)) return { error: "Fotku nahrajte znovu." };
+  try {
+    await db.saveUpdate({ ...u, title: filled(u.title), body: filled(u.body) });
+  } catch (e) {
+    console.error("Uložení novinky selhalo", e);
+    return { error: "Novinku se nepodařilo uložit. Možná ji mezitím někdo smazal, obnovte stránku." };
+  }
   return {};
 }
 
 export async function deleteUpdate(id: string) {
   await requireAdmin();
   await db.deleteUpdate(z.uuid().parse(id));
+}
+
+const url = z.union([z.literal(""), z.url({ protocol: /^https$/ }).max(500)]);
+const Settings = z.object({
+  name: text(150).min(1),
+  companyId: z.string().trim().regex(/^\d{0,8}$/),
+  address: text(300),
+  email: z.union([z.literal(""), z.email().max(150)]),
+  phone: z.string().trim().regex(/^[+\d ]{0,20}$/),
+  statute: url,
+  reports: url,
+  iban: z.string().trim().max(42),
+  accountLabel: text(60),
+  facebook: url,
+  instagram: url,
+  about: localized(2000),
+});
+export type SettingsInput = z.input<typeof Settings>;
+
+const SETTINGS_FIELD: Record<string, string> = {
+  name: "Název fondu", companyId: "IČO (8 číslic)", address: "Adresa", email: "E-mail", phone: "Telefon",
+  statute: "Odkaz na statut", reports: "Odkaz na výroční zprávy", iban: "IBAN", accountLabel: "Číslo účtu",
+  facebook: "Facebook", instagram: "Instagram", about: "Kdo za fondem stojí",
+};
+
+export async function saveSettings(input: SettingsInput): Promise<{ error: string } | { saved: SettingsData }> {
+  await requireAdmin();
+  const parsed = Settings.safeParse(input);
+  if (!parsed.success) {
+    const field = SETTINGS_FIELD[String(parsed.error.issues[0].path[0])] ?? "formuláře";
+    return { error: `Zkontrolujte pole ${field}.${field.startsWith("Odkaz") || ["Facebook", "Instagram"].includes(field) ? " Odkaz musí začínat https://." : ""}` };
+  }
+  const s = parsed.data;
+  const iban = s.iban.replace(/\s/g, "").toUpperCase();
+  if (iban && !validIban(iban)) return { error: "IBAN nesedí, nejspíš je v něm překlep. Opište ho z výpisu z banky." };
+  if (!iban && s.accountLabel) return { error: "K číslu účtu vyplňte i IBAN, z něj se tvoří QR kód." };
+  return { saved: await db.saveSettings({ ...s, iban: iban.replace(/(.{4})(?=.)/g, "$1 "), about: filled(s.about) }) };
+}
+
+const AchievementSchema = z.object({
+  id: z.uuid().nullable(),
+  date: z.iso.date(),
+  title: localized(150),
+  body: localized(3000),
+  image: z.string().max(4_000_000),
+  projectId: z.union([z.literal(""), z.uuid()]),
+  published: z.boolean(),
+});
+export type AchievementInput = z.input<typeof AchievementSchema>;
+
+export async function saveAchievement(input: AchievementInput): Promise<{ error: string } | { id: string }> {
+  await requireAdmin();
+  const parsed = AchievementSchema.safeParse(input);
+  if (!parsed.success || !parsed.data.title.cs) return { error: "Vyplňte datum a český nadpis." };
+  const a = parsed.data;
+  if (!okImage(a.image)) return { error: "Fotku nahrajte znovu." };
+  try {
+    return await db.saveAchievement({ ...a, title: filled(a.title), body: filled(a.body) });
+  } catch (e) {
+    console.error("Uložení úspěchu selhalo", e);
+    return { error: "Úspěch se nepodařilo uložit. Zkuste to znovu." };
+  }
+}
+
+export async function deleteAchievement(id: string) {
+  await requireAdmin();
+  await db.deleteAchievement(z.uuid().parse(id));
+  redirect("/admin/uspechy");
 }
 
 export async function signIn(_: { error?: string }, data: FormData): Promise<{ error?: string }> {

@@ -13,7 +13,7 @@ npm run dev
 ```
 
 - Web: http://localhost:3000
-- Administrace: http://localhost:3000/admin
+- Administrace: http://localhost:3000/admin (sbírky a jejich novinky, úspěchy, údaje fondu, dary)
 - E-maily, které by dárcům přišly: http://localhost:3000/admin/emaily
 
 Databáze běží v paměti. Po vypnutí serveru se vše vrátí na ukázková data ze `supabase/seed.sql`.
@@ -25,7 +25,9 @@ Databáze běží v paměti. Po vypnutí serveru se vše vrátí na ukázková d
 | Texty webu | `messages/cs.json`, `en.json`, `uk.json` |
 | Barvy, písmo, zaoblení | začátek `src/app/globals.css`, pro e-maily a náhledy pro sítě `src/lib/brand.ts` |
 | Logo a ikona | `public/logo.svg`, `public/logo-white.svg`, `src/app/icon.svg` |
-| IČO, adresa, e-mail, odkaz na statut | `src/lib/fund.ts` |
+| IČO, adresa, kontakty, účet, text o fondu | v administraci, Údaje fondu |
+| Úspěchy na úvodní stránce a „Co se podařilo“ | v administraci, Úspěchy |
+| Novinky ke sbírce | v administraci u sbírky |
 | Ilustrační fotky ukázkových sbírek | `public/demo/` |
 | Hlavička, patička, karta sbírky, formulář | `src/components/` |
 | Stránky | `src/app/[locale]/` |
@@ -59,7 +61,8 @@ Kód je připravený, ale se skutečnými účty zatím nevyzkoušený.
 3. Správce: založit uživatele v Supabase Auth, vypnout registraci a vložit jeho ID do tabulky `admins`.
 4. Stripe v testovacím režimu: webhook na `/api/stripe/webhook` s událostmi `checkout.session.completed`,
    `checkout.session.async_payment_succeeded` a `charge.refunded`.
-5. Kurz eura: do tabulky `exchange_rates` vložit aktuální kurz. Bez něj web ukazuje jen koruny.
+5. Bankovní účet: vyplnit IBAN v administraci, Údaje fondu. Do té doby platí `BANK_IBAN` ze serveru. QR kód pak vyzkoušet bankovní aplikací.
+6. Kurz eura: do tabulky `exchange_rates` vložit aktuální kurz. Bez něj web ukazuje jen koruny.
 
 ## Co ještě chybí
 
@@ -72,7 +75,8 @@ Kód je připravený, ale se skutečnými účty zatím nevyzkoušený.
 - galerie více fotek u sbírky
 - měření návštěvnosti a hlídání chyb
 - nasazení na Cloudflare
-- od fondu: zásady ochrany osobních údajů, výroční zprávy, odpovědi v častých otázkách
-- od fondu: potvrdit IČO, adresu a e-mail převzaté ze starého webu
+- od fondu: zásady ochrany osobních údajů, odpovědi v častých otázkách. Odkaz na výroční zprávy doplní v administraci
+- víc správců s různými právy a záznam, kdo co změnil. Teď má každý správce přístup ke všemu
+- od fondu: potvrdit IČO, adresu a e-mail převzaté ze starého webu (opraví je sám v administraci)
 - stránka se statutem: odkaz zatím vede na starý web a po přepnutí domény by přestal fungovat
 - kontrola angličtiny a ukrajinštiny rodilým mluvčím

@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 const pages = [
   "/cs", "/en", "/uk", "/cs/sbirky", "/en/campaigns?stav=vse", "/uk/zbory/rehabilitace-deti",
   "/cs/sbirky/rehabilitace-deti", "/cs/sbirky/ukazka-dokoncena", "/en/donate", "/cs/ochrana-udaju",
+  "/cs/co-se-podarilo", "/uk/uspikhy",
 ];
 
 for (const url of pages) {

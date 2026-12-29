@@ -14,6 +14,8 @@ export async function AdminShell({ title, action, children }: { title: string; a
           <Link href="/admin" className="font-bold">Administrace</Link>
           <nav aria-label="Administrace" className="flex flex-1 flex-wrap gap-x-5">
             <Link href="/admin">Sbírky</Link>
+            <Link href="/admin/uspechy">Úspěchy</Link>
+            <Link href="/admin/udaje">Údaje fondu</Link>
             <Link href="/admin/dary">Dary</Link>
             {isDemo && <Link href="/admin/emaily">Testovací e-maily</Link>}
             <Link href="/cs">Zobrazit web</Link>

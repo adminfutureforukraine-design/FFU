@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
+import { AchievementCard } from "@/components/achievement";
 import { Photo, ProjectCard } from "@/components/project";
 import { Link } from "@/i18n/routing";
 import { db } from "@/lib/db";
 import { isDemo } from "@/lib/env";
+import { getFund } from "@/lib/fund";
+import { pickText } from "@/lib/money";
 import { alternates } from "@/lib/seo";
 import { getMoney } from "@/lib/visitor";
 
@@ -16,7 +19,9 @@ export default async function Home() {
   const t = await getTranslations("home");
   const nav = await getTranslations("nav");
   const site = await getTranslations("site");
-  const [projects, stats, { show }] = await Promise.all([db.projects(), db.stats(), getMoney(locale)]);
+  const a = await getTranslations("achievements");
+  const [projects, stats, { show }, achievements, fund] = await Promise.all([db.projects(), db.stats(), getMoney(locale), db.achievements(3), getFund()]);
+  const about = fund.about.cs ? pickText(fund.about, locale) : { text: t("aboutText"), fallback: false };
   const active = projects.filter((p) => p.status === "active").slice(0, 3);
   const done = projects.filter((p) => p.status === "completed").slice(0, 3);
   const numbers = [
@@ -63,20 +68,30 @@ export default async function Home() {
         </div>
       </section>
 
-      {done.length > 0 && (
+      {(achievements.length > 0 || done.length > 0) && (
         <section id="vysledky" className="bg-soft">
           <div className="wrap flex flex-col gap-6 py-10 sm:gap-7 sm:py-16">
-            <h2 className="text-[27px] sm:text-[38px]">{t("results")}</h2>
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {done.map((p) => <ProjectCard key={p.id} project={p} />)}
-              {done.length < 3 && (
-                <div className={`flex flex-col items-start justify-center gap-4 lg:px-9 ${done.length === 1 ? "lg:col-span-2" : ""}`}>
-                  <h3 className="text-2xl sm:text-3xl">{t("impactTitle")}</h3>
-                  <p className="max-w-prose text-body">{t("impactText")}</p>
-                  <Link href={{ pathname: "/sbirky", query: { stav: "dokoncene" } }} className="btn btn-outline">{t("impactCta")}</Link>
-                </div>
-              )}
+            <div className="flex flex-wrap items-baseline justify-between gap-4">
+              <h2 className="text-[27px] sm:text-[38px]">{t("results")}</h2>
+              <Link href="/uspechy" className="link-strong">{a("all")}</Link>
             </div>
+            {achievements.length > 0 && (
+              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {achievements.map((item) => <AchievementCard key={item.id} item={item} />)}
+              </div>
+            )}
+            {done.length > 0 && (
+              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {done.map((p) => <ProjectCard key={p.id} project={p} />)}
+                {done.length < 3 && (
+                  <div className={`flex flex-col items-start justify-center gap-4 lg:px-9 ${done.length === 1 ? "lg:col-span-2" : ""}`}>
+                    <h3 className="text-2xl sm:text-3xl">{t("impactTitle")}</h3>
+                    <p className="max-w-prose text-body">{t("impactText")}</p>
+                    <Link href={{ pathname: "/sbirky", query: { stav: "dokoncene" } }} className="btn btn-outline">{t("impactCta")}</Link>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </section>
       )}
@@ -86,7 +101,7 @@ export default async function Home() {
         <div className="flex flex-col gap-4">
           <p className="eyebrow">{nav("about")}</p>
           <h2 className="text-[27px] sm:text-[38px]">{t("aboutTitle")}</h2>
-          <p className="max-w-prose leading-relaxed text-body">{t("aboutText")}</p>
+          <p className="max-w-prose leading-relaxed whitespace-pre-line text-body" lang={about.fallback ? "cs" : undefined}>{about.text}</p>
           <p className="text-sm text-muted">{t("aboutLegal")}</p>
         </div>
       </section>

@@ -13,6 +13,7 @@ export const routing = defineRouting({
     "/sbirky/[slug]": { cs: "/sbirky/[slug]", en: "/campaigns/[slug]", uk: "/zbory/[slug]" },
     "/prispet": { cs: "/prispet", en: "/donate", uk: "/pidtrymaty" },
     "/dekujeme": { cs: "/dekujeme", en: "/thank-you", uk: "/dyakuyemo" },
+    "/uspechy": { cs: "/co-se-podarilo", en: "/achievements", uk: "/uspikhy" },
     "/platba-test": "/platba-test",
     "/ochrana-udaju": { cs: "/ochrana-udaju", en: "/privacy", uk: "/konfidentsiinist" },
   },

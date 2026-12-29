@@ -2,9 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { saveProject, uploadCover, type ProjectInput } from "@/app/admin/actions";
+import { deleteProject, saveProject, type ProjectInput } from "@/app/admin/actions";
 import { LOCALES, type AdminProject, type Locale, type Localized } from "@/lib/db/types";
 import { slugify } from "@/lib/slug";
+import { ImagePicker } from "./image-picker";
 import { RichText } from "./rich-text";
 
 const LANG: Record<Locale, string> = { cs: "Čeština", en: "Angličtina", uk: "Ukrajinština" };
@@ -12,17 +13,6 @@ const full = (t: Localized = {}) => ({ cs: t.cs ?? "", en: t.en ?? "", uk: t.uk 
 const digits = (s: string) => Number(s.replace(/\D/g, "").slice(0, 10));
 const group = "flex flex-col gap-1.5";
 const label = "text-sm font-semibold";
-
-/** Zmenší fotku v prohlížeči na šířku nejvýš 1600 px. Tím z ní zmizí i údaje o místě pořízení. */
-async function shrink(file: File): Promise<Blob> {
-  const image = await createImageBitmap(file);
-  const scale = Math.min(1, 1600 / Math.max(image.width, image.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(image.width * scale);
-  canvas.height = Math.round(image.height * scale);
-  canvas.getContext("2d")!.drawImage(image, 0, 0, canvas.width, canvas.height);
-  return new Promise((ok, fail) => canvas.toBlob((b) => (b ? ok(b) : fail(new Error("toBlob"))), "image/jpeg", 0.82));
-}
 
 export function ProjectForm({ project }: { project: AdminProject | null }) {
   const router = useRouter();
@@ -60,17 +50,11 @@ export function ProjectForm({ project }: { project: AdminProject | null }) {
       else router.refresh();
     });
 
-  const pickPhoto = (file: File | undefined) =>
-    file && start(async () => {
-      try {
-        const data = new FormData();
-        data.set("file", await shrink(file), "cover.jpg");
-        const result = await uploadCover(data);
-        if ("error" in result) setMessage({ ok: false, text: result.error });
-        else set({ cover: result.url });
-      } catch {
-        setMessage({ ok: false, text: "Tuhle fotku prohlížeč neumí otevřít. Zkuste JPG nebo PNG." });
-      }
+  const remove = () =>
+    project && confirm(`Smazat sbírku „${project.title.cs}“ i s novinkami? Nejde to vrátit.`) &&
+    start(async () => {
+      const result = await deleteProject(project.id);
+      if (result?.error) setMessage({ ok: false, text: result.error });
     });
 
   return (
@@ -132,11 +116,7 @@ export function ProjectForm({ project }: { project: AdminProject | null }) {
             <label htmlFor="opening-donors" className={label}>Počet darů mimo web</label>
             <input id="opening-donors" inputMode="numeric" className="field" value={p.openingDonors || ""} onChange={(e) => set({ openingDonors: Math.min(digits(e.target.value), 1_000_000) })} />
           </div>
-          <div className={group}>
-            <label htmlFor="photo" className={label}>Hlavní fotka</label>
-            {p.cover && <img src={p.cover} alt="Náhled fotky" className="aspect-3/2 w-full rounded-control object-cover" />}
-            <input id="photo" type="file" accept="image/*" className="text-sm" onChange={(e) => pickPhoto(e.target.files?.[0])} />
-          </div>
+          <ImagePicker id="photo" label="Hlavní fotka" value={p.cover} onChange={(cover) => set({ cover })} onError={(text) => setMessage({ ok: false, text })} />
           <div className={group}>
             <label htmlFor="slug" className={label}>Adresa stránky</label>
             <input id="slug" className="field" aria-describedby="slug-hint" placeholder={slugify(p.title.cs)} value={p.slug} onChange={(e) => set({ slug: e.target.value })} />
@@ -152,6 +132,7 @@ export function ProjectForm({ project }: { project: AdminProject | null }) {
       <div className="sticky bottom-0 flex flex-wrap items-center gap-4 border-t border-line bg-white py-4">
         <button type="submit" disabled={busy} className="btn btn-primary">{busy ? "Pracuji…" : "Uložit sbírku"}</button>
         {project && project.status !== "draft" && <a className="link" href={`/cs/sbirky/${project.slug}`}>Zobrazit na webu</a>}
+        {project && !project.hasDonations && <button type="button" disabled={busy} className="btn-small ml-auto" onClick={remove}>Smazat sbírku</button>}
         <p role="status" className={message?.ok === false ? "text-danger" : ""}>{message?.text}</p>
       </div>
     </form>

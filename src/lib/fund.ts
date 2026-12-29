@@ -1,9 +1,23 @@
-/** Údaje fondu převzaté z futureforukraine.eu (prosinec 2026). Před spuštěním je má fond potvrdit. */
-export const FUND = {
+import "server-only";
+import { cache } from "react";
+import { db } from "./db";
+import type { Settings } from "./db/types";
+
+/** Pro případ, že v databázi nějaké pole chybí. Skutečné hodnoty upravuje správce v Administrace → Údaje fondu. */
+const DEFAULTS: Settings = {
   name: "Nadační fond Future for Ukraine",
-  id: "17764343",
-  address: ["Pernerova 293/11, Karlín", "186 00 Praha"],
-  email: "info@futureforukraine.eu",
-  // Odkaz na starý web. Po přepnutí domény musí statut mít stránku tady.
-  statute: "https://futureforukraine.eu/statut-nadacniho-fondu/",
+  companyId: "",
+  address: "",
+  email: "",
+  phone: "",
+  statute: "",
+  reports: "",
+  iban: "",
+  accountLabel: "",
+  facebook: "",
+  instagram: "",
+  about: {},
 };
+
+/** Údaje fondu pro patičku, platbu převodem a úvodní stránku. Během jednoho požadavku se načtou jednou. */
+export const getFund = cache(async (): Promise<Settings> => ({ ...DEFAULTS, ...(await db.settings()) }));
