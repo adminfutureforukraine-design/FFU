@@ -39,7 +39,7 @@ export default async function Home() {
   return (
     <>
       <section className={`wrap grid items-center gap-7 py-8 md:gap-[52px] md:py-14 ${heroPhoto ? "md:grid-cols-[1fr_1.08fr]" : ""}`}>
-        <div className="flex flex-col gap-5">
+        <div className="enter flex flex-col gap-5">
           <p className="eyebrow">{site("kind")}</p>
           <h1 className="text-[35px] sm:text-5xl md:text-4xl lg:text-5xl xl:text-[54px]">{t("title")}</h1>
           <p className="max-w-[530px] leading-relaxed text-body sm:text-lg">{t("lead")}</p>
@@ -50,7 +50,7 @@ export default async function Home() {
         </div>
         {/* Bez nahrané fotky (Administrace → Údaje fondu) je úvod jen text, žádná šedá plocha. */}
         {heroPhoto && (
-          <div className="relative isolate pr-2 pb-2 sm:pr-3 sm:pb-3">
+          <div className="enter-photo relative isolate pr-2 pb-2 sm:pr-3 sm:pb-3">
             <span aria-hidden="true" className="absolute right-0 bottom-0 -z-10 h-1/2 w-[45%] rounded-br-card bg-accent" />
             <Photo src={heroPhoto} label={t("photo")} className="aspect-3/2 rounded-card rounded-br-[4px] md:aspect-4/3" />
           </div>
@@ -121,19 +121,20 @@ export default async function Home() {
 
       {fund.donio && (
         <section aria-labelledby="donio" className="bg-soft">
-          <div className="wrap grid items-center gap-6 py-10 sm:py-16 md:grid-cols-[1fr_400px] md:gap-14">
-            <div className="flex flex-col gap-3">
+          <div className="wrap flex flex-col gap-6 py-10 sm:py-16">
+            <div className="reveal flex flex-col gap-3">
               <h2 id="donio" className="text-[27px] sm:text-[38px]">{donio("title")}</h2>
               <p className="max-w-prose leading-relaxed text-body">{donio("text")}</p>
             </div>
-            {/* Sandbox: widget smí spustit vlastní skripty a otevřít Donio, ale nesahá na náš web. */}
+            {/* Widget mění výšku podle šířky (změřeno: 814 px při 354 px, 630 px při 592 px, 418 px od 1060 px).
+                Výška má malou rezervu, aby nebylo potřeba rolovat uvnitř rámu. */}
             <iframe
               src={fund.donio}
               title={donio("frame")}
               loading="lazy"
               sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation"
               referrerPolicy="strict-origin-when-cross-origin"
-              className="h-[420px] w-full max-w-[400px] justify-self-center rounded-card border border-line bg-white md:justify-self-end"
+              className="reveal block h-[870px] w-full overflow-hidden rounded-card border border-line bg-white min-[400px]:h-[830px] min-[456px]:h-[720px] min-[486px]:h-[690px] min-[556px]:h-[665px] sm:h-[665px] min-[708px]:h-[645px] min-[1108px]:h-[450px]"
             />
           </div>
         </section>
@@ -143,10 +144,10 @@ export default async function Home() {
         <h2 id="caste-dotazy" className="text-[27px] sm:text-[38px]">{faq("title")}</h2>
         <div className="grid items-start gap-3 md:grid-cols-2">
           {FAQ.map((n) => (
-            <details key={n} className="group rounded-control border border-line bg-white open:border-field">
+            <details key={n} className="reveal group rounded-control border border-line bg-white open:border-field">
               <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 font-bold [&::-webkit-details-marker]:hidden">
                 {faq(`q${n}`)}
-                <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-full bg-soft text-lg leading-none transition-transform group-open:rotate-45">+</span>
+                <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-full bg-soft text-lg leading-none transition-transform duration-300 group-open:rotate-45">+</span>
               </summary>
               <p className="px-4 pb-4 text-[15px] leading-relaxed text-body">{faq(`a${n}`)}</p>
             </details>

@@ -10,7 +10,7 @@ export async function Progress({ project, thick }: { project: Pick<Project, "rai
   return (
     <div role="progressbar" aria-label={t("progress", { percent: p })} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(p, 100)}
       className={`${thick ? "h-3" : "h-[9px]"} overflow-hidden rounded-full bg-track`}>
-      <div className={`h-full rounded-full ${project.status === "completed" ? "bg-success" : "bg-blue"}`} style={{ width: `${Math.min(p, 100)}%` }} />
+      <div className={`bar-fill h-full rounded-full ${project.status === "completed" ? "bg-success" : "bg-blue"}`} style={{ width: `${Math.min(p, 100)}%` }} />
     </div>
   );
 }
@@ -31,8 +31,8 @@ export async function ProjectCard({ project, heading: H = "h3" }: { project: Pro
   return (
     // Celá karta je odkaz: odkaz v nadpisu se roztáhne přes kartu (after:inset-0), tlačítko je jen vizuální.
     // Čtečka obrazovky tak slyší jeden odkaz s názvem sbírky, ne dva.
-    <article className="group relative flex cursor-pointer flex-col overflow-hidden rounded-card border border-line bg-white transition-[box-shadow,border-color,transform] hover:border-field hover:shadow-panel active:scale-[.99] has-[a:focus-visible]:outline-3 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-blue" data-testid="card">
-      <Photo src={project.cover} label={t("photo")} className="aspect-16/9 object-[50%_20%] sm:aspect-3/2" />
+    <article className="lift reveal group relative flex cursor-pointer flex-col overflow-hidden rounded-card border border-line bg-white hover:border-field hover:shadow-panel has-[a:focus-visible]:outline-3 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-blue" data-testid="card">
+      <Photo src={project.cover} label={t("photo")} className="card-photo aspect-16/9 object-[50%_20%] sm:aspect-3/2" />
       {done && <span className="absolute top-3 left-3 rounded-md bg-white px-2.5 py-1 text-[13px] font-bold text-success">✓ {t("fulfilled")}</span>}
       <div className="flex flex-1 flex-col gap-3 p-5">
         <H className="text-xl" lang={title.fallback ? "cs" : undefined}>

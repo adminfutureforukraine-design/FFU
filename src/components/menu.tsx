@@ -8,7 +8,9 @@ import { Link, usePathname } from "@/i18n/routing";
 export function Menu() {
   const t = useTranslations("nav");
   const [open, setOpen] = useState(false);
-  const campaigns = usePathname().startsWith("/sbirky");
+  const path = usePathname();
+  const campaigns = path.startsWith("/sbirky");
+  const results = path === "/uspechy";
   return (
     <>
       <button type="button" aria-expanded={open} aria-controls="menu" aria-label={t("menu")} onClick={() => setOpen(!open)}
@@ -19,9 +21,9 @@ export function Menu() {
       </button>
       <nav id="menu" aria-label={t("main")} onClick={(e) => (e.target as Element).closest("a") && setOpen(false)}
         onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
-        className={`${open ? "grid" : "hidden"} absolute inset-x-0 top-full z-10 border-t border-line bg-white px-[18px] pb-3 font-bold shadow-panel sm:px-6 md:static md:flex md:flex-1 md:gap-6 md:border-0 md:p-0 md:text-[15px] md:shadow-none [&>a]:border-b [&>a]:border-line [&>a]:py-3 [&>a]:underline-offset-4 [&>a]:hover:underline [&>a]:last:border-0 md:[&>a]:border-0 md:[&>a]:py-2`}>
-        <Link href="/sbirky" className={campaigns ? "text-blue" : ""}>{t("campaigns")}</Link>
-        <Link href="/uspechy">{t("results")}</Link>
+        className={`pill-nav ${open ? "menu-open grid" : "hidden"} absolute inset-x-0 top-full z-10 border-t border-line bg-white px-[18px] pb-3 font-bold shadow-panel sm:px-6 md:static md:flex md:flex-1 md:gap-1 md:border-0 md:p-0 md:text-[15px] md:shadow-none [&>a]:border-b [&>a]:border-line [&>a]:py-3 [&>a]:underline-offset-4 [&>a]:hover:underline [&>a]:last:border-0 md:[&>a]:border-0 md:[&>a]:px-3.5 md:[&>a]:py-2 md:[&>a]:hover:no-underline`}>
+        <Link href="/sbirky" aria-current={campaigns ? "page" : undefined} className={campaigns ? "text-blue" : ""}>{t("campaigns")}</Link>
+        <Link href="/uspechy" aria-current={results ? "page" : undefined} className={results ? "text-blue" : ""}>{t("results")}</Link>
         <Link href={{ pathname: "/", hash: "o-fondu" }}>{t("about")}</Link>
         <a href="#kontakt">{t("contact")}</a>
       </nav>

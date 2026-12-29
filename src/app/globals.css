@@ -35,14 +35,16 @@
   h1, h2, h3 { @apply font-bold leading-[1.18] tracking-[-0.025em] text-balance; }
   a, button, input, select, textarea, summary { @apply outline-offset-2 focus-visible:outline-3 focus-visible:outline-blue; }
   button, summary, select, input[type="checkbox"], input[type="radio"] { cursor: pointer; }
+  /* Kliknutí na rozbalovací otázku nemá ukazovat textový kurzor ani označovat text. */
+  summary { @apply select-none; caret-color: transparent; -webkit-tap-highlight-color: transparent; }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
-    *, ::before, ::after { transition: none !important; }
+    *, ::before, ::after { transition: none !important; animation: none !important; }
   }
 }
 
 @utility wrap { @apply mx-auto w-full max-w-[1208px] px-[18px] sm:px-6; }
-@utility btn { @apply inline-flex min-h-12 items-center justify-center rounded-control border border-transparent px-6 py-2 text-center leading-tight font-bold transition-colors; }
+@utility btn { @apply inline-flex min-h-12 items-center justify-center rounded-control border border-transparent px-6 py-2 text-center leading-tight font-bold transition-[color,background-color,border-color,scale] duration-150 active:scale-[.97]; }
 @utility btn-primary { @apply bg-accent text-on-accent hover:bg-accent-hover disabled:opacity-60; }
 @utility btn-outline { @apply border-ink bg-white hover:bg-tint; }
 @utility btn-small { @apply inline-flex min-h-11 items-center justify-center rounded-control border border-line bg-white px-3 text-[13px] font-bold transition-colors hover:border-blue hover:bg-soft; }
@@ -68,4 +70,122 @@
   & ol { @apply list-decimal pl-6; }
   & a { @apply underline; }
   & blockquote { @apply border-l-4 border-accent pl-4; }
+}
+
+
+/* ------------------------------------------------------------------ pohyb
+   Jen transform a opacity. Při prefers-reduced-motion se vše vypne (viz výše).
+   Prohlížeč bez podpory dané vlastnosti ukáže obsah rovnou, bez animace. */
+
+/* rise posouvá přes transform, aby se nepralo s translate u najetí myší (.lift). */
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes fill { from { scale: 0 1; } }
+@keyframes menu-in { from { opacity: 0; translate: 0 -8px; } }
+
+/* Úvod stránky: nadpis, text, tlačítka a fotka postupně vyjedou. */
+.enter > * { animation: rise .7s cubic-bezier(.2, .7, .3, 1) both; }
+.enter > :nth-child(2) { animation-delay: .08s; }
+.enter > :nth-child(3) { animation-delay: .16s; }
+.enter > :nth-child(4) { animation-delay: .24s; }
+.enter-photo { animation: rise .9s .2s cubic-bezier(.2, .7, .3, 1) both; }
+
+/* Karty a bloky se při posouvání stránky jemně vynoří. Řídí to posun, ne čas, takže nic nečeká. */
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 55%;
+  }
+  /* Ukazatel sbírky se naplní, když dojede do obrazovky. */
+  .bar-fill {
+    transform-origin: left;
+    animation: fill linear both;
+    animation-timeline: view();
+    animation-range: entry 30% cover 35%;
+  }
+}
+/* Bez scroll-driven animací se ukazatel naplní jednou po načtení. */
+@supports not (animation-timeline: view()) {
+  .bar-fill { transform-origin: left; animation: fill 1.1s .2s cubic-bezier(.2, .7, .3, 1) both; }
+}
+
+/* Fotka v kartě se po najetí myší lehce přiblíží, karta se nadzvedne. */
+.card-photo { transition: scale .5s cubic-bezier(.2, .7, .3, 1); }
+@media (hover: hover) {
+  .lift { transition: translate .25s cubic-bezier(.2, .7, .3, 1), scale .15s, box-shadow .25s, border-color .25s; }
+  .lift:hover { translate: 0 -4px; }
+  .lift:hover .card-photo { scale: 1.04; }
+}
+
+/* Rozbalení časté otázky: plynulá výška (kde to prohlížeč umí) a text se objeví. */
+@supports (interpolate-size: allow-keywords) {
+  :root { interpolate-size: allow-keywords; }
+  details::details-content {
+    block-size: 0; overflow: clip;
+    transition: block-size .3s cubic-bezier(.2, .7, .3, 1), content-visibility .3s allow-discrete;
+  }
+  details[open]::details-content { block-size: auto; }
+}
+details[open] > :not(summary) { animation: fade .35s ease-out both; }
+
+/* Knihovna č. 2: klouzavá pilulka v menu (jen počítač, kde je menu v řádku). */
+@media (min-width: 768px) {
+  .pill-nav { position: relative; isolation: isolate; }
+  .pill-nav a { border-radius: 99px; }
+  @supports (anchor-name: --a) {
+    .pill-nav a[aria-current="page"], .pill-nav a:is(:hover, :focus-visible) { anchor-name: --pill; }
+    .pill-nav:has(a:is(:hover, :focus-visible)) a[aria-current="page"]:not(:hover, :focus-visible) { anchor-name: none; }
+    .pill-nav::before {
+      content: ""; position: absolute; z-index: -1;
+      position-anchor: --pill;
+      inset: anchor(top) anchor(right) anchor(bottom) anchor(left);
+      border-radius: 99px;
+      background: var(--color-tint);
+      transition: inset .35s cubic-bezier(.3, .7, .4, 1), opacity .2s;
+    }
+    .pill-nav:not(:has(a[aria-current="page"], a:hover, a:focus-visible))::before { opacity: 0; }
+  }
+  @supports not (anchor-name: --a) {
+    .pill-nav a[aria-current="page"], .pill-nav a:hover { background: var(--color-tint); }
+  }
+}
+.lift:active { scale: .99; }
+.menu-open { animation: menu-in .2s ease-out both; }
+
+/* Knihovna č. 3: v pásu karet na mobilu je karta uprostřed plná, krajní se zmenší. */
+@media (max-width: 639px) {
+  @supports (animation-timeline: view()) {
+    .focus-strip > * {
+      animation: strip-focus linear both;
+      animation-timeline: view(inline);
+    }
+  }
+}
+@keyframes strip-focus {
+  /* Bez zeslabení: text na krajních kartách musí mít plný kontrast. */
+  0%, 100% { scale: .92; }
+  35%, 65% { scale: 1; }
+}
+
+/* Knihovna č. 5: zaškrtávátko s kreslenou fajfkou. Skutečný input zůstává nad čtverečkem. */
+.check { @apply relative flex min-h-11 cursor-pointer items-center gap-3; }
+.check input { @apply absolute top-1/2 left-0 m-0 size-6 -translate-y-1/2 cursor-pointer opacity-0; }
+.check-box {
+  @apply grid size-6 shrink-0 place-items-center rounded-md border-2 border-field bg-white transition-colors duration-150;
+  & svg { @apply size-full; }
+  & path {
+    fill: none; stroke: var(--color-on-accent); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round;
+    stroke-dasharray: 1; stroke-dashoffset: 1;
+    transition: stroke-dashoffset .3s .08s ease-out;
+  }
+}
+.check input:checked + .check-box { @apply border-accent bg-accent; }
+.check input:checked + .check-box path { stroke-dashoffset: 0; }
+.check:hover .check-box { @apply border-blue; }
+.check input:focus-visible + .check-box { @apply outline-3 outline-offset-2 outline-blue; }
+@media (forced-colors: active) {
+  .check-box { border-color: CanvasText; }
+  .check input:checked + .check-box { background: Highlight; }
+  .check-box path { stroke: HighlightText; }
 }
