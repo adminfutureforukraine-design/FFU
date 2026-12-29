@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AchievementCard } from "@/components/achievement";
 import { ProductCard } from "@/components/product";
+import { ShopCarousel } from "@/components/shop-carousel";
+import { pickRandom } from "@/lib/random";
 import { Photo, ProjectCard } from "@/components/project";
 import { Link } from "@/i18n/routing";
 import { db } from "@/lib/db";
@@ -24,7 +26,8 @@ export default async function Home() {
   const site = await getTranslations("site");
   const a = await getTranslations("achievements");
   const [projects, stats, { show }, achievements, fund, products] = await Promise.all([db.projects(), db.stats(), getMoney(locale), db.achievements(3), getFund(), db.products()]);
-  const shopItems = products.filter((p) => p.inStock).slice(0, 4);
+  // Pět náhodně vybraných produktů skladem, při každém načtení jiné pořadí.
+  const shopItems = pickRandom(products.filter((p) => p.inStock), 5);
   const shop = await getTranslations("shop");
   const about = fund.about.cs ? pickText(fund.about, locale) : { text: t("aboutText"), fallback: false };
   const active = projects.filter((p) => p.status === "active").slice(0, 3);
@@ -111,23 +114,6 @@ export default async function Home() {
         </section>
       )}
 
-      {shopItems.length > 0 && (
-        <section aria-labelledby="eshop" className="wrap flex flex-col gap-6 py-10 sm:gap-7 sm:py-16">
-          <div className="reveal flex flex-wrap items-end justify-between gap-4">
-            <div className="flex max-w-2xl flex-col gap-2">
-              <p className="eyebrow">{shop("title")}</p>
-              <h2 id="eshop" className="text-[27px] sm:text-[38px]">{shop("homeTitle")}</h2>
-              <p className="leading-relaxed text-body">{shop("homeText")}</p>
-            </div>
-            <Link href="/obchod" className="link-strong hidden sm:inline">{shop("all")}</Link>
-          </div>
-          <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
-            {shopItems.map((p) => <ProductCard key={p.id} product={p} />)}
-          </div>
-          <Link href="/obchod" className="btn btn-outline sm:hidden">{shop("all")}</Link>
-        </section>
-      )}
-
       <section id="o-fondu" className={`wrap grid items-center gap-6 py-10 sm:py-16 md:gap-14 ${showFounder ? "md:grid-cols-[.8fr_1fr]" : ""}`}>
         {/* Dokud fond nenahraje fotku zakladatele, na ostrém webu se šedá plocha neukazuje. */}
         {showFounder && <Photo src={founderPhoto} label={t("founderPhoto")} className="aspect-16/9 rounded-card object-[50%_25%] sm:aspect-3/2" />}
@@ -157,6 +143,26 @@ export default async function Home() {
               referrerPolicy="strict-origin-when-cross-origin"
               className="reveal block h-[870px] w-full overflow-hidden rounded-card border border-line bg-white min-[400px]:h-[830px] min-[456px]:h-[720px] min-[486px]:h-[690px] min-[556px]:h-[665px] min-[708px]:h-[645px] min-[1108px]:h-[450px]"
             />
+          </div>
+        </section>
+      )}
+
+      {shopItems.length > 0 && (
+        <section aria-labelledby="eshop" className="border-y border-line">
+          <div className="wrap flex flex-col gap-6 py-10 sm:py-14">
+            <div className="reveal flex max-w-2xl flex-col gap-2">
+              <p className="eyebrow">{shop("title")}</p>
+              <h2 id="eshop" className="text-[27px] sm:text-[38px]">{shop("stripTitle")}</h2>
+              <p className="leading-relaxed text-body">{shop("stripText")}</p>
+            </div>
+            {shopItems.length > 3 ? (
+              <ShopCarousel products={shopItems} />
+            ) : (
+              <>
+                <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">{shopItems.map((p) => <ProductCard key={p.id} product={p} />)}</div>
+                <Link href="/obchod" className="btn btn-primary self-start">{shop("goShop")} →</Link>
+              </>
+            )}
           </div>
         </section>
       )}

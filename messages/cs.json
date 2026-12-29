@@ -293,7 +293,15 @@
     "pendingText": "Obvykle to trvá pár vteřin. Stránka se sama obnoví.",
     "cancelledText": "Objednávka nebyla zaplacená. Zboží zůstalo v košíku.",
     "termsTitle": "Obchodní podmínky e-shopu",
-    "termsEmpty": "Obchodní podmínky fond brzy doplní. S dotazy pište na {email}."
+    "termsEmpty": "Obchodní podmínky fond brzy doplní. S dotazy pište na {email}.",
+    "stripTitle": "Z našeho e-shopu",
+    "stripText": "Každý nákup podpoří fond. 100 % čistého zisku jde na pomoc Ukrajině.",
+    "carousel": "Výběr z e-shopu",
+    "prev": "Předchozí produkty",
+    "next": "Další produkty",
+    "pause": "Zastavit posouvání",
+    "play": "Spustit posouvání",
+    "goShop": "Do e-shopu"
   },
   "orderEmail": {
     "subject": "Objednávka č. {number} – Future for Ukraine",

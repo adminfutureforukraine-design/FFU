@@ -82,3 +82,32 @@ for (const url of ["/cs/obchod", "/en/shop", "/uk/mahazyn/ukazkove-tricko", "/cs
     expect(errors).toEqual([]);
   });
 }
+
+test("úvodní stránka: karusel pěti náhodných produktů jede dokola, jde zastavit a vede na produkt", async ({ page }) => {
+  await page.goto("/cs");
+  const region = page.getByRole("region", { name: "Výběr z e-shopu" });
+  await region.scrollIntoViewIfNeeded();
+  // Pět skutečných karet, kopie pro nekonečnou smyčku jsou pro čtečky skryté.
+  await expect(region.locator("article:not([aria-hidden])")).toHaveCount(5);
+  await expect(region.getByRole("link")).toHaveCount(5);
+
+  const center = () => region.evaluate((el) => {
+    const mid = el.getBoundingClientRect().left + el.clientWidth / 2;
+    const card = [...el.children].find((c) => { const r = c.getBoundingClientRect(); return r.left < mid && r.right > mid; });
+    return card?.querySelector("h3")?.textContent;
+  });
+  const first = await center();
+  // Šipka vpřed šestkrát dokola: po pěti krocích je uprostřed zase první produkt.
+  for (let i = 0; i < 5; i++) { await page.getByRole("button", { name: "Další produkty" }).click(); await page.waitForTimeout(700); }
+  expect(await center()).toBe(first);
+
+  await page.getByRole("button", { name: "Zastavit posouvání" }).click();
+  await expect(page.getByRole("button", { name: "Spustit posouvání" })).toHaveAttribute("aria-pressed", "true");
+  const stopped = await center();
+  await page.mouse.move(0, 0);
+  await page.waitForTimeout(4200);
+  expect(await center()).toBe(stopped);
+
+  await page.getByRole("link", { name: "Do e-shopu →" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("E-shop");
+});

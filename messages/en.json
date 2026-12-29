@@ -293,7 +293,15 @@
     "pendingText": "This usually takes a few seconds. The page will refresh by itself.",
     "cancelledText": "The order wasn't paid. Your items are still in the cart.",
     "termsTitle": "Shop terms and conditions",
-    "termsEmpty": "The fund will add the terms and conditions soon. Questions: {email}."
+    "termsEmpty": "The fund will add the terms and conditions soon. Questions: {email}.",
+    "stripTitle": "From our shop",
+    "stripText": "Every purchase supports the fund. 100% of the net profit goes to helping Ukraine.",
+    "carousel": "A selection from the shop",
+    "prev": "Previous products",
+    "next": "Next products",
+    "pause": "Stop scrolling",
+    "play": "Start scrolling",
+    "goShop": "Go to the shop"
   },
   "orderEmail": {
     "subject": "Order no. {number} – Future for Ukraine",
