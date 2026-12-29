@@ -5,7 +5,7 @@ import { getFund } from "@/lib/fund";
 
 function Column({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col items-start gap-2">
+    <div className="flex flex-col items-start gap-0 lg:gap-2">
       <h2 className="text-base tracking-normal text-white">{title}</h2>
       {children}
     </div>
@@ -15,9 +15,9 @@ function Column({ title, children }: { title: string; children: ReactNode }) {
 export async function Footer() {
   const [t, fund] = await Promise.all([getTranslations(), getFund()]);
   const address = fund.address.split("\n").map((l) => l.trim()).filter(Boolean);
-  const social = [["Facebook", fund.facebook], ["Instagram", fund.instagram]].filter(([, href]) => href);
+  const social = [["Facebook", fund.facebook], ["Instagram", fund.instagram], ["X", fund.x]].filter(([, href]) => href);
   return (
-    <footer id="kontakt" className="bg-deep text-[#dbe8ed] [&_a]:underline-offset-2 [&_a]:outline-accent [&_a]:hover:underline">
+    <footer id="kontakt" className="bg-deep text-[#dbe8ed] [&_a]:underline-offset-2 [&_a]:outline-accent [&_a]:hover:underline [&_a]:inline-block [&_a]:py-2 lg:[&_a]:py-0.5">
       <div className="wrap grid grid-cols-2 gap-x-6 gap-y-8 pt-11 pb-8 text-sm lg:grid-cols-[1.4fr_1fr_1fr_1.25fr]">
         <div className="col-span-2 flex flex-col items-start gap-1 lg:col-span-1">
           <img src="/logo-white.png" alt="Future for Ukraine" width={472} height={185} className="mb-2 h-[52px] w-auto" />

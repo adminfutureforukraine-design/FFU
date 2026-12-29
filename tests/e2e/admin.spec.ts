@@ -91,7 +91,9 @@ test("správce přidá úspěch, skrytý na webu není", async ({ page }) => {
   await page.goto("/cs");
   const first = page.getByTestId("achievement").first();
   await expect(first.getByRole("heading")).toHaveText("Nová střecha školky");
-  await first.getByRole("link", { name: "Ze sbírky Dokončená sbírka" }).click();
+  await expect(first.getByText("Ze sbírky Dokončená sbírka")).toBeVisible();
+  // Kliknutí kamkoli na kartu vede na sbírku.
+  await first.click({ position: { x: 40, y: 40 } });
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Dokončená sbírka");
 });
 

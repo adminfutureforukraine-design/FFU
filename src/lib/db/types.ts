@@ -48,6 +48,11 @@ export type Settings = {
   accountLabel: string;
   facebook: string;
   instagram: string;
+  x: string;
+  /** Adresa widgetu Donio, například https://donio.cz/widget2/40060. Prázdná = sekce na webu není. */
+  donio: string;
+  heroImage: string;
+  founderImage: string;
   about: Localized;
 };
 

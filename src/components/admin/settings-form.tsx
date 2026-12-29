@@ -4,13 +4,14 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { saveSettings, type SettingsInput } from "@/app/admin/actions";
 import type { Locale, Settings } from "@/lib/db/types";
+import { ImagePicker } from "./image-picker";
 import { full, LANGS } from "./localized-fields";
 
 const group = "flex flex-col gap-1.5";
 const label = "text-sm font-semibold";
 const hint = "text-[13px] text-muted";
 
-type Key = Exclude<keyof SettingsInput, "about">;
+type Key = Exclude<keyof SettingsInput, "about" | "heroImage" | "founderImage">;
 const FIELDS: { section: string; note?: string; fields: [Key, string, string?, string?][] }[] = [
   {
     section: "Fond",
@@ -28,7 +29,13 @@ const FIELDS: { section: string; note?: string; fields: [Key, string, string?, s
       ["phone", "Telefon", "Nepovinné. Například +420 123 456 789.", "tel"],
       ["facebook", "Facebook", "Celý odkaz, začíná https://", "url"],
       ["instagram", "Instagram", "Celý odkaz, začíná https://", "url"],
+      ["x", "X (dříve Twitter)", "Celý odkaz, začíná https://", "url"],
     ],
+  },
+  {
+    section: "Donio",
+    note: "Widget sbírky z Donia se ukáže na úvodní stránce pod výsledky. Když je pole prázdné, sekce na webu není.",
+    fields: [["donio", "Odkaz na widget", "Například https://donio.cz/widget2/40060", "url"]],
   },
   {
     section: "Dokumenty",
@@ -91,6 +98,13 @@ export function SettingsForm({ settings, hasEnvAccount }: { settings: Settings; 
           ))}
         </fieldset>
       ))}
+
+      <fieldset className="flex flex-col gap-4 rounded-card border border-line p-5">
+        <legend className="px-1 text-lg font-bold">Fotky na úvodní stránce</legend>
+        <p className={hint}>Skutečné fotky aspoň 1600 px široké. Dokud tu fotka není, na webu se místo ní nic neukazuje.</p>
+        <ImagePicker id="hero-photo" label="Úvodní fotka (vedle hlavního nadpisu)" value={s.heroImage} onChange={(heroImage) => set({ heroImage })} onError={(text) => setMessage({ ok: false, text })} />
+        <ImagePicker id="founder-photo" label="Fotka zakladatele (část Kdo za fondem stojí)" value={s.founderImage} onChange={(founderImage) => set({ founderImage })} onError={(text) => setMessage({ ok: false, text })} />
+      </fieldset>
 
       <fieldset className="flex flex-col gap-4 rounded-card border border-line p-5">
         <legend className="px-1 text-lg font-bold">Kdo za fondem stojí</legend>

@@ -5,6 +5,7 @@ import { cache } from "react";
 import { DonateBox } from "@/components/donate-box";
 import { Photo, Progress, ProjectCard } from "@/components/project";
 import { Share } from "@/components/share";
+import { StickyDonate } from "@/components/sticky-donate";
 import { Link } from "@/i18n/routing";
 import { bankTransfer } from "@/lib/bank";
 import { db } from "@/lib/db";
@@ -27,7 +28,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 const card = "flex flex-col gap-3.5";
-const faqItem = "rounded-control border border-line px-4 py-3.5 [&>summary]:font-bold [&>:not(summary)]:mt-2.5 [&>:not(summary)]:text-sm [&>:not(summary)]:text-body";
+// Stejný vzhled jako časté otázky na úvodní stránce: celý řádek je klikací, vpravo +, po rozbalení ×.
+const faqItem = "group rounded-control border border-line bg-white open:border-field [&>summary]:flex [&>summary]:min-h-14 [&>summary]:cursor-pointer [&>summary]:list-none [&>summary]:items-center [&>summary]:justify-between [&>summary]:gap-4 [&>summary]:px-4 [&>summary]:py-3 [&>summary]:font-bold [&>summary::-webkit-details-marker]:hidden [&>summary]:after:grid [&>summary]:after:size-7 [&>summary]:after:shrink-0 [&>summary]:after:place-items-center [&>summary]:after:rounded-full [&>summary]:after:bg-soft [&>summary]:after:text-lg [&>summary]:after:leading-none [&>summary]:after:transition-transform [&>summary]:after:content-['+'] [&[open]>summary]:after:rotate-45 [&>:not(summary)]:px-4 [&>:not(summary)]:pb-4 [&>:not(summary)]:text-[15px] [&>:not(summary)]:leading-relaxed [&>:not(summary)]:text-body";
 
 export default async function Campaign({ params }: Props) {
   const { slug } = await params;
@@ -56,7 +58,7 @@ export default async function Campaign({ params }: Props) {
 
       {/* Na mobilu jde panel s částkou první, na počítači je vpravo vedle fotky a příběhu. */}
       <div className="grid items-start gap-7 lg:grid-cols-[minmax(0,1.56fr)_minmax(0,1fr)] lg:grid-rows-[auto_auto_1fr] lg:gap-9">
-        <aside aria-label={c("donateBox")} className="panel flex flex-col gap-3.5 p-[18px] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:p-7">
+        <aside id="darovat" aria-label={c("donateBox")} className="panel scroll-mt-4 flex flex-col gap-3.5 p-[18px] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:p-7">
           <h1 className="text-[27px] lg:text-[36px]" lang={lang(title.fallback)}>{title.text}</h1>
           <div className="flex flex-col gap-2" data-testid="progress">
             <div>
@@ -153,8 +155,23 @@ export default async function Campaign({ params }: Props) {
       {more.length > 0 && (
         <section className="mt-6 flex flex-col gap-6 border-t border-line pt-9">
           <h2 className="text-[27px] sm:text-[38px]">{c("more")}</h2>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{more.map((p) => <ProjectCard key={p.id} project={p} />)}</div>
+          {/* Na mobilu vodorovný pás s kartami (posun prstem), od tabletu mřížka. Stránka se tak zbytečně neprodlužuje. */}
+          <div className="-mx-[18px] grid snap-x snap-mandatory scroll-px-[18px] auto-cols-[82%] grid-flow-col gap-4 overflow-x-auto px-[18px] pb-2 [scrollbar-width:none] sm:mx-0 sm:auto-cols-auto sm:grid-flow-row sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 [&>*]:snap-start">
+            {more.map((p) => <ProjectCard key={p.id} project={p} />)}
+          </div>
         </section>
+      )}
+      {active && (
+        <>
+          <div aria-hidden="true" className="h-16 lg:hidden" />
+          <StickyDonate
+            slug={slug}
+            target="darovat"
+            title={title.text}
+            progress={`${show(project.raised)} · ${percent(project.raised, project.goal)} %`}
+            cta={t("nav.donate")}
+          />
+        </>
       )}
     </div>
   );
