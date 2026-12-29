@@ -109,7 +109,8 @@ export default async function Campaign({ params }: Props) {
                   <article key={u.id} className="flex flex-col gap-1.5 border-l-4 border-accent pl-4">
                     <time dateTime={u.date} className="text-[13px] text-muted">{formatDate(u.date, locale)}</time>
                     <h3 className="text-[17px]" lang={lang(head.fallback)}>{head.text}</h3>
-                    <p className="text-sm leading-normal whitespace-pre-line text-body" lang={lang(body.fallback)}>{body.text}</p>
+                    {body.text && <p className="text-sm leading-normal whitespace-pre-line text-body" lang={lang(body.fallback)}>{body.text}</p>}
+                    {u.image && <img src={u.image} alt="" loading="lazy" className="mt-1.5 aspect-3/2 w-full max-w-md rounded-control object-cover" />}
                   </article>
                 );
               })}

@@ -2,7 +2,7 @@ import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import { isDemo, requireEnv } from "../env";
 import type {
-  AdminDonation, AdminProject, DonationResult, PaidDonation, ProjectCard, ProjectDetail, Rpc, Stats,
+  Achievement, AdminDonation, AdminProject, DonationResult, PaidDonation, ProjectCard, ProjectDetail, Rpc, Settings, Stats,
 } from "./types";
 
 const store = globalThis as unknown as { __rpc?: Promise<Rpc> };
@@ -34,6 +34,8 @@ export const db = {
   projects: () => rpc<ProjectCard[]>("public_projects"),
   project: (slug: string) => rpc<ProjectDetail | null>("public_project", { p_slug: slug }),
   stats: () => rpc<Stats>("public_stats"),
+  settings: () => rpc<Settings>("public_settings"),
+  achievements: (limit?: number) => rpc<Achievement[]>("public_achievements", limit ? { p_limit: limit } : {}),
   rate: () => rpc<{ day: string; eurCzk: number } | null>("current_rate"),
 
   createDonation: (p: Record<string, unknown>) => rpc<{ id: string }>("create_donation", { p }),
@@ -46,8 +48,14 @@ export const db = {
   adminProjects: () => rpc<ProjectCard[]>("admin_projects"),
   adminProject: (id: string) => rpc<AdminProject | null>("admin_project", { p_id: id }),
   saveProject: (p: Record<string, unknown>) => rpc<{ id: string }>("admin_save_project", { p }),
-  addUpdate: (p: Record<string, unknown>) => rpc<{ id: string }>("admin_add_update", { p }),
+  deleteProject: (id: string) => rpc<boolean>("admin_delete_project", { p_id: id }),
+  saveUpdate: (p: Record<string, unknown>) => rpc<{ id: string }>("admin_save_update", { p }),
   deleteUpdate: (id: string) => rpc<{ id: string } | null>("admin_delete_update", { p_id: id }),
+  saveSettings: (p: Settings) => rpc<Settings>("admin_save_settings", { p }),
+  adminAchievements: () => rpc<Achievement[]>("admin_achievements"),
+  adminAchievement: (id: string) => rpc<Achievement | null>("admin_achievement", { p_id: id }),
+  saveAchievement: (p: Record<string, unknown>) => rpc<{ id: string }>("admin_save_achievement", { p }),
+  deleteAchievement: (id: string) => rpc<{ id: string } | null>("admin_delete_achievement", { p_id: id }),
   adminDonations: () => rpc<AdminDonation[]>("admin_donations"),
   isAdmin: (userId: string) => rpc<boolean>("is_admin", { p_user: userId }),
 };

@@ -160,7 +160,9 @@
     "statute": "Statut",
     "reports": "Výroční zprávy",
     "company": "Firemní dárci",
-    "id": "IČO"
+    "id": "IČO",
+    "phone": "Telefon",
+    "social": "Sledujte nás"
   },
   "notFound": {
     "title": "Stránka nenalezena",
@@ -183,5 +185,13 @@
     "ref": "Číslo daru: {id}",
     "sign": "Nadační fond Future for Ukraine",
     "heading": "Děkujeme, že pomáháte."
+  },
+  "achievements": {
+    "title": "Co se podařilo",
+    "lead": "Konkrétní výsledky pomoci, kterou jste umožnili. Fond je sem přidává průběžně.",
+    "empty": "Zatím tu nic není. Brzy sem přidáme první výsledky.",
+    "completed": "Dokončené sbírky",
+    "all": "Všechny úspěchy",
+    "fromCampaign": "Ze sbírky {title}"
   }
 }

@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { Link } from "@/i18n/routing";
-import { FUND } from "@/lib/fund";
+import { getFund } from "@/lib/fund";
 
 function Column({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -13,7 +13,9 @@ function Column({ title, children }: { title: string; children: ReactNode }) {
 }
 
 export async function Footer() {
-  const t = await getTranslations();
+  const [t, fund] = await Promise.all([getTranslations(), getFund()]);
+  const address = fund.address.split("\n").map((l) => l.trim()).filter(Boolean);
+  const social = [["Facebook", fund.facebook], ["Instagram", fund.instagram]].filter(([, href]) => href);
   return (
     <footer id="kontakt" className="bg-deep text-[#dbe8ed] [&_a]:underline-offset-2 [&_a]:outline-accent [&_a]:hover:underline">
       <div className="wrap grid grid-cols-2 gap-x-6 gap-y-8 pt-11 pb-8 text-sm lg:grid-cols-[1.4fr_1fr_1fr_1.25fr]">
@@ -24,23 +26,29 @@ export async function Footer() {
         </div>
         <Column title={t("footer.help")}>
           <Link href="/sbirky">{t("nav.campaigns")}</Link>
-          <Link href={{ pathname: "/sbirky", query: { stav: "dokoncene" } }}>{t("nav.results")}</Link>
+          <Link href="/uspechy">{t("achievements.title")}</Link>
           <Link href={{ pathname: "/sbirky", hash: "firmy" }}>{t("footer.company")}</Link>
         </Column>
         <Column title={t("footer.fund")}>
           <Link href={{ pathname: "/", hash: "o-fondu" }}>{t("nav.about")}</Link>
-          <a href={FUND.statute}>{t("footer.statute")}</a>
+          {fund.statute && <a href={fund.statute}>{t("footer.statute")}</a>}
+          {fund.reports && <a href={fund.reports}>{t("footer.reports")}</a>}
           <Link href="/ochrana-udaju">{t("donate.privacy")}</Link>
-          {/* Výroční zprávy: na starém webu nejsou, odkaz (text footer.reports) se doplní, až je fond dodá. */}
         </Column>
         <Column title={t("footer.contact")}>
-          <a href={`mailto:${FUND.email}`}>{FUND.email}</a>
-          <address className="not-italic">{FUND.address.map((line) => <span key={line} className="block">{line}</span>)}</address>
-          <span>{t("footer.id")}: {FUND.id}</span>
+          {fund.email && <a href={`mailto:${fund.email}`}>{fund.email}</a>}
+          {fund.phone && <a href={`tel:${fund.phone.replace(/\s/g, "")}`} aria-label={`${t("footer.phone")} ${fund.phone}`}>{fund.phone}</a>}
+          {address.length > 0 && <address className="not-italic">{address.map((line) => <span key={line} className="block">{line}</span>)}</address>}
+          {fund.companyId && <span>{t("footer.id")}: {fund.companyId}</span>}
+          {social.length > 0 && (
+            <span className="flex gap-4 pt-1" aria-label={t("footer.social")}>
+              {social.map(([name, href]) => <a key={name} href={href} rel="noopener noreferrer">{name}</a>)}
+            </span>
+          )}
         </Column>
       </div>
       <div className="wrap pb-7">
-        <p className="border-t border-white/15 pt-4 text-[13px]">© Future for Ukraine</p>
+        <p className="border-t border-white/15 pt-4 text-[13px]">© {fund.name}</p>
       </div>
     </footer>
   );

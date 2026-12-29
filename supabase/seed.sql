@@ -59,3 +59,18 @@ from (values
   ('ukazka-dokoncena', 'supplies.webp')
 ) as v (slug, file)
 where projects.slug = v.slug;
+
+-- Ukázkové úspěchy. Jeden je navázaný na dokončenou sbírku, jeden je samostatný a jeden čeká jako skrytý.
+insert into achievements (published_on, title, body, image, project_id, is_published)
+select current_date - 12,
+  '{"cs":"Předali jsme zdravotnický materiál","en":"We handed over medical supplies","uk":"Ми передали медичні матеріали"}',
+  '{"cs":"Ukázkový text: co se za peníze ze sbírky pořídilo a komu to pomohlo.","en":"Sample text: what the money paid for and who it helped.","uk":"Зразок тексту: що придбали за кошти збору і кому це допомогло."}',
+  '/demo/supplies.webp', id, true
+from projects where slug = 'ukazka-dokoncena';
+
+insert into achievements (published_on, title, body, image, is_published) values
+(current_date - 40,
+ '{"cs":"Děti z Charkova strávily léto u nás","en":"Children from Kharkiv spent the summer with us","uk":"Діти з Харкова провели літо у нас"}',
+ '{"cs":"Ukázkový text o úspěchu, který nepatří k žádné sbírce.","en":"Sample text about an achievement not tied to any campaign.","uk":"Зразок тексту про успіх, не пов’язаний із жодним збором."}',
+ '/demo/team.webp', true),
+(current_date - 2, '{"cs":"Rozepsaný úspěch (skrytý)"}', '{}', null, false);
