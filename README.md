@@ -52,6 +52,25 @@ Po nahrání na GitHub se totéž spustí samo při každém pushi do `main` a u
 - Demo administrace je bez hesla, proto na serveru funguje jen s `DEMO_ADMIN=1`.
 - QR kód pro převod v demo režimu neobsahuje platební údaje.
 
+## Zabezpečení
+
+- Content-Security-Policy s jednorázovým nonce: prohlížeč spustí jen skripty webu, vložený cizí skript ne.
+  Dále HSTS (jen na https), zákaz vložení do rámu, Permissions-Policy, COOP a další hlavičky (`src/lib/security-headers.ts`).
+- Přihlašovací cookie administrace je `httpOnly` a `SameSite=Strict`, skript ji nepřečte a cizí web ji nepošle.
+- Přihlášení: 5 pokusů za 15 minut z jedné adresy a 10 na jeden účet. Účet mimo tabulku `admins` se hned odhlásí.
+- Dary: limit na adresu i e-mail. IP se bere jen z hlaviček, které nastavuje proxy (`src/lib/client-ip.ts`).
+  Za Cloudflare nastavte `TRUST_CLOUDFLARE=true`.
+- Stripe webhook ověřuje podpis a stáří zprávy, připíše jen platbu se stejnou částkou a měnou jako dar
+  a na testovacím webu nepřijme ostrou událost (a naopak).
+- Fotky jdou uložit jen z vlastního úložiště Supabase (bucket `covers`).
+- Databáze: zvenku jdou volat jen čtecí funkce, tabulky jsou za RLS bez pravidel, všechno ostatní dělá server.
+
+V Supabase je potřeba ještě nastavit ručně:
+
+1. Authentication → Sign In / Providers: vypnout „Allow new users to sign up“.
+2. Authentication → Passwords: minimální délka hesla aspoň 14 znaků.
+3. Project Settings → API: service_role klíč nikdy mimo server, při podezření ho přegenerovat.
+
 ## Napojení na skutečné služby
 
 Kód je připravený, ale se skutečnými účty zatím nevyzkoušený.
@@ -76,6 +95,7 @@ Kód je připravený, ale se skutečnými účty zatím nevyzkoušený.
 - měření návštěvnosti a hlídání chyb
 - nasazení na Cloudflare
 - od fondu: zásady ochrany osobních údajů, odpovědi v častých otázkách. Odkaz na výroční zprávy doplní v administraci
+- dvoufázové přihlášení správců (TOTP přes Supabase) vynucené v administraci
 - víc správců s různými právy a záznam, kdo co změnil. Teď má každý správce přístup ke všemu
 - od fondu: potvrdit IČO, adresu a e-mail převzaté ze starého webu (opraví je sám v administraci)
 - stránka se statutem: odkaz zatím vede na starý web a po přepnutí domény by přestal fungovat
