@@ -1,0 +1,49 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+/* Vzhled se mění tady. Až grafička dodá návrh, stačí přepsat tyto hodnoty a pak doladit komponenty. */
+@theme {
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --color-ink: #1a1a1a;
+  --color-body: #404040;
+  --color-muted: #595959;
+  --color-line: #d4d4d4;
+  --color-field: #8c8c8c;
+  --color-soft: #f3f3f3;
+  --color-photo: #ececec;
+  --color-accent: #1a1a1a;
+  --color-on-accent: #ffffff;
+  --color-danger: #b42318;
+  --color-test: #ffe58a;
+  --radius-control: 6px;
+  --radius-card: 8px;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply bg-white font-sans text-ink antialiased; }
+  h1, h2, h3 { @apply font-bold leading-tight text-balance; }
+  a, button, input, select, textarea, summary { @apply outline-offset-2 focus-visible:outline-3 focus-visible:outline-ink; }
+  button, summary, select, input[type="checkbox"], input[type="radio"] { cursor: pointer; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+}
+
+@utility wrap { @apply mx-auto w-full max-w-[1200px] px-4 sm:px-10; }
+@utility btn { @apply inline-flex min-h-12 items-center justify-center rounded-control px-7 text-center font-semibold; }
+@utility btn-primary { @apply bg-accent text-on-accent hover:opacity-85 disabled:opacity-60; }
+@utility btn-outline { @apply border border-ink bg-white hover:bg-soft; }
+@utility btn-small { @apply inline-flex min-h-11 items-center justify-center rounded-control border border-field bg-white px-3.5 text-sm hover:bg-soft; }
+@utility field { @apply min-h-12 w-full rounded-control border border-field bg-white px-3.5; }
+@utility link { @apply underline underline-offset-2 hover:no-underline; }
+
+.prose-text {
+  @apply text-base leading-[1.7] text-body;
+  & > * + * { @apply mt-4; }
+  & h3 { @apply mt-7 text-xl text-ink; }
+  & h4 { @apply mt-6 text-lg font-bold text-ink; }
+  & strong { @apply text-ink; }
+  & ul { @apply list-disc pl-6; }
+  & ol { @apply list-decimal pl-6; }
+  & a { @apply underline; }
+  & blockquote { @apply border-l border-field pl-4; }
+}

@@ -1,0 +1,78 @@
+{
+  "site": {
+    "name": "Future for Ukraine",
+    "kind": "Foundation fund",
+    "description": "A Czech foundation fund helping people in Ukraine through specific campaigns.",
+    "testBanner": "Test version. The data is made up and no payment is real."
+  },
+  "nav": {
+    "main": "Main menu", "skip": "Skip to content", "campaigns": "Campaigns", "results": "Results", "about": "About", "contact": "Contact",
+    "donate": "Donate", "language": "Language", "currency": "Currency", "breadcrumb": "Breadcrumb", "home": "Home"
+  },
+  "home": {
+    "title": "We help people in Ukraine return to a normal life",
+    "lead": "Sample text. The fund will add two sentences on what it does and who it helps.",
+    "choose": "Choose a campaign", "done": "What we achieved", "summary": "Summary",
+    "raised": "raised in total", "donors": "{count, plural, one {donation} other {donations}}", "completed": "{count, plural, one {completed campaign} other {completed campaigns}}",
+    "active": "Active campaigns", "all": "All campaigns", "results": "What we have achieved",
+    "aboutTitle": "Who is behind the fund",
+    "aboutText": "Sample text. The fund will add a short story about its founder and why it was started.",
+    "aboutLegal": "A foundation fund registered in the Czech Republic", "photo": "Main photo", "founderPhoto": "Photo of the founder"
+  },
+  "campaigns": {
+    "title": "Campaigns", "lead": "Each campaign funds one specific project. You can always see how much has been raised and what the money will pay for.",
+    "filter": "Filter campaigns", "active": "Active", "completed": "Completed", "all": "All", "empty": "There are no campaigns here yet.",
+    "companyTitle": "Donating as a company?", "companyText": "We will prepare a donation agreement and a donation receipt.", "companyCta": "Contact the fund"
+  },
+  "campaign": {
+    "photo": "Campaign photo", "of": "{raised} of {goal}", "raisedOf": "raised of the {goal} goal", "gifts": "{count, plural, one {# donation} other {# donations}}",
+    "progress": "{percent}% raised", "fulfilled": "Goal reached", "seeResult": "See what we bought", "pick": "Choose an amount", "other": "Other amount",
+    "give": "Donate {amount}", "giveOther": "Enter an amount", "noRegistration": "No registration needed.", "donateBox": "Donate to this campaign", "closed": "This campaign is complete. Thank you to everyone who donated.",
+    "story": "Story", "budget": "What the money will pay for", "total": "Total goal", "updates": "Campaign updates",
+    "recent": "Recent donors", "anonymous": "Anonymous donor", "recentNote": "Donors can choose to stay anonymous.", "more": "More campaigns",
+    "untranslated": "A translation is on its way. For now we are showing the Czech version.",
+    "approx": "Approximate conversion at the Czech National Bank rate. The campaign goal is set in Czech crowns."
+  },
+  "share": { "label": "Share:", "copy": "Copy link", "copied": "Copied" },
+  "faq": {
+    "title": "Frequently asked questions",
+    "receiptQ": "Will I get a donation receipt?", "receiptA": "The fund will add the answer.",
+    "overQ": "What happens if more than the goal is raised?", "overA": "The fund will add the answer.",
+    "bankQ": "Can I donate by bank transfer?"
+  },
+  "bank": {
+    "text": "Yes. Scan the QR code in a Czech banking app or enter the details yourself.", "account": "Account", "vs": "Variable symbol", "qr": "QR code for a bank transfer",
+    "test": "Sample QR code. The account number will be added before launch."
+  },
+  "donate": {
+    "title": "Donate to a campaign", "step": "Step {n} of 3", "campaign": "Campaign", "amount": "Amount", "custom": "Other amount ({currency})",
+    "name": "Name", "optional": "optional", "email": "Email", "emailHint": "We will send your payment confirmation here.",
+    "anonymous": "Do not show my name among donors", "receipt": "I want a donation receipt for tax purposes",
+    "receiptName": "Name or company name", "receiptAddress": "Address", "receiptId": "Company ID or date of birth",
+    "consent": "I agree to receive news about campaigns", "privacy": "Privacy policy",
+    "submit": "Continue to payment", "sending": "Preparing payment…", "stripeNote": "Stripe processes card payments. We never see your card details.", "testNote": "Next is a test payment page. No money will be taken.",
+    "none": "No campaign is open right now."
+  },
+  "errors": {
+    "amount": "Enter an amount from {min} to {max}.", "email": "Enter an email address like name@example.com.", "receipt": "Fill in both name and address so the receipt can be issued.",
+    "tooMany": "Too many attempts in a row. Try again in a minute.", "payment": "The payment could not be prepared. Please try again.", "campaign": "This campaign no longer accepts donations. Please choose another."
+  },
+  "demoPay": {
+    "title": "Test payment", "text": "In the live version this will be the Stripe payment page. For now, just choose how the payment should end.",
+    "pay": "Pay {amount} as a test", "cancel": "Cancel payment", "for": "Donation to {title}"
+  },
+  "thanks": {
+    "title": "Thank you!", "titleName": "Thank you, {name}!", "text": "Your donation of {amount} supports {title}.", "sent": "We sent a confirmation to {email}.",
+    "now": "The campaign is now at {percent}%.", "share": "Help spread the word", "more": "More campaigns",
+    "pendingTitle": "Waiting for payment confirmation", "pendingText": "This usually takes a few seconds. The page refreshes by itself. If you cancelled the payment, you can try again.", "retry": "Back to the campaign"
+  },
+  "privacy": { "title": "Privacy policy", "text": "The fund will supply this text. The site cannot go live without it." },
+  "footer": { "help": "Help", "fund": "Fund", "contact": "Contact", "statute": "Statute", "reports": "Annual reports", "company": "Corporate donors", "pending": "The fund will add its ID, address and email" },
+  "notFound": { "title": "Page not found", "text": "The link is out of date or contains a typo.", "cta": "See campaigns" },
+  "error": { "title": "Something went wrong", "text": "Try loading the page again. If you were just paying, do not repeat the payment and check your email for a confirmation.", "cta": "Reload" },
+  "email": {
+    "subject": "Thank you for your donation to {title}", "hello": "Hello,", "helloName": "Hello {name},",
+    "first": "thank you for your donation of {amount} to {title}.", "repeat": "thank you for helping again. Your donation of {amount} to {title} is number {count}.",
+    "progress": "Follow the campaign here:", "receipt": "We will send your donation receipt separately.", "ref": "Donation number: {id}", "sign": "Future for Ukraine foundation fund"
+  }
+}
