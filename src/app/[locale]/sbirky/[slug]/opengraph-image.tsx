@@ -1,7 +1,7 @@
 import { hasLocale } from "next-intl";
 import { ImageResponse } from "next/og";
 import { routing } from "@/i18n/routing";
-import { BRAND, ogFont, ogSize } from "@/lib/brand";
+import { BRAND, ogFont, ogLogo, ogSize } from "@/lib/brand";
 import { db } from "@/lib/db";
 import { percent, pickText, showCzk } from "@/lib/money";
 
@@ -20,7 +20,7 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 72, background: BRAND.ink, color: "#fff", fontFamily: "Noto Sans", fontWeight: 700 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 20, fontSize: 32 }}><div style={{ width: 56, height: 12, background: BRAND.accent }} />Future for Ukraine</div>
+        <img src={await ogLogo()} width={236} height={93} alt="Future for Ukraine" />
         <div style={{ display: "flex", fontSize: 76, lineHeight: 1.1 }}>{pickText(project.title, locale).text}</div>
         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
           <div style={{ display: "flex", height: 28, borderRadius: 14, background: "#ffffff33", overflow: "hidden" }}>

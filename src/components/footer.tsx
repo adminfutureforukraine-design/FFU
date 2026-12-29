@@ -20,7 +20,7 @@ export async function Footer() {
     <footer id="kontakt" className="bg-deep text-[#dbe8ed] [&_a]:underline-offset-2 [&_a]:outline-accent [&_a]:hover:underline">
       <div className="wrap grid grid-cols-2 gap-x-6 gap-y-8 pt-11 pb-8 text-sm lg:grid-cols-[1.4fr_1fr_1fr_1.25fr]">
         <div className="col-span-2 flex flex-col items-start gap-1 lg:col-span-1">
-          <img src="/logo-white.svg" alt="Future for Ukraine" width={173} height={58} className="mb-2 h-[52px] w-auto" />
+          <img src="/logo-white.png" alt="Future for Ukraine" width={472} height={185} className="mb-2 h-[52px] w-auto" />
           <span>{t("site.kind")}</span>
           <span>{t("home.aboutLegal")}</span>
         </div>

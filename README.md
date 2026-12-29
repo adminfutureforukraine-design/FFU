@@ -24,7 +24,7 @@ Databáze běží v paměti. Po vypnutí serveru se vše vrátí na ukázková d
 | --- | --- |
 | Texty webu | `messages/cs.json`, `en.json`, `uk.json` |
 | Barvy, písmo, zaoblení | začátek `src/app/globals.css`, pro e-maily a náhledy pro sítě `src/lib/brand.ts` |
-| Logo a ikona | `public/logo.svg`, `public/logo-white.svg`, `src/app/icon.svg` |
+| Logo a ikona | `public/logo.png`, `public/logo-white.png`, `src/app/icon.png`, `src/app/apple-icon.png` |
 | IČO, adresa, kontakty, účet, text o fondu | v administraci, Údaje fondu |
 | Úspěchy na úvodní stránce a „Co se podařilo“ | v administraci, Úspěchy |
 | Novinky ke sbírce | v administraci u sbírky |
@@ -85,7 +85,7 @@ Kód je připravený, ale se skutečnými účty zatím nevyzkoušený.
 
 ## Co ještě chybí
 
-- logo: v kódu je návrh z prototypu, fond má na starém webu vlastní. Buď ho nasadit, nebo nechat nové schválit
+- logo ve vektoru (SVG): teď je na webu PNG z dodaného obrázku, ostré je zhruba do dvojnásobné velikosti
 - skutečné fotky aspoň 1600 px široké. Ty v `public/demo/` jsou vygenerované a ukazují se jen v testovací verzi
 - fotka a příběh zakladatele v části „Kdo za fondem stojí“
 - denní stahování kurzu ČNB a noční záloha databáze (potřebují Supabase)

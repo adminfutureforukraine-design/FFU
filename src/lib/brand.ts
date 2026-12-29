@@ -11,4 +11,8 @@ export const ogFont = async () => ({
   data: await readFile(path.join(process.cwd(), "src/assets/noto-sans-bold.woff")),
 });
 
+/** Bílé logo fondu pro náhledy na tmavém pozadí (472 × 185 px). */
+export const ogLogo = async () =>
+  `data:image/png;base64,${(await readFile(path.join(process.cwd(), "public/logo-white.png"))).toString("base64")}`;
+
 export const ogSize = { width: 1200, height: 630 };
