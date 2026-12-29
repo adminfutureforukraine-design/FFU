@@ -168,6 +168,18 @@ details[open] > :not(summary) { animation: fade .35s ease-out both; }
   35%, 65% { scale: 1; }
 }
 
+/* Knihovna č. 3 ve smyčce: karusel produktů na úvodní stránce, karta uprostřed je plná, krajní menší. */
+@supports (animation-timeline: view()) {
+  .loop-strip > * {
+    animation: loop-focus linear both;
+    animation-timeline: view(inline);
+  }
+}
+@keyframes loop-focus {
+  0%, 100% { scale: .86; }
+  50% { scale: 1; }
+}
+
 /* Knihovna č. 5: zaškrtávátko s kreslenou fajfkou. Skutečný input zůstává nad čtverečkem. */
 .check { @apply relative flex min-h-11 cursor-pointer items-center gap-3; }
 .check input { @apply absolute top-1/2 left-0 m-0 size-6 -translate-y-1/2 cursor-pointer opacity-0; }

@@ -92,3 +92,9 @@ insert into products (slug, title, summary, description, category, price_czk, im
 ('ukazka-vyprodano', '{"cs":"Vyprodaný produkt"}', '{"cs":"Ukázka vyprodaného produktu."}', '{}', '{"cs":"Doplňky"}',
  30000, '["/demo/rehab.webp"]', '[]', false, 'active', 3),
 ('ukazka-koncept', '{"cs":"Rozpracovaný produkt (skrytý)"}', '{}', '{}', '{}', 10000, '[]', '[]', true, 'draft', 4);
+
+-- Další ukázkové produkty, aby se na úvodní stránce dal vyzkoušet karusel (pět položek skladem).
+insert into products (slug, title, summary, category, price_czk, images, sizes, in_stock, status, sort) values
+('ukazkova-mikina', '{"cs":"Ukázková mikina","en":"Sample hoodie","uk":"Зразкове худі"}', '{"cs":"Ukázkový text."}', '{"cs":"Mikiny","en":"Hoodies","uk":"Худі"}', 220200, '["/demo/rehab.webp"]', '[{"size":"M","inStock":true},{"size":"L","inStock":true}]', true, 'active', 5),
+('ukazkova-cepice', '{"cs":"Ukázková čepice","en":"Sample beanie","uk":"Зразкова шапка"}', '{"cs":"Ukázkový text."}', '{"cs":"Čepice","en":"Beanies","uk":"Шапки"}', 65000, '["/demo/children.webp"]', '[]', true, 'active', 6),
+('ukazkovy-nahrdelnik', '{"cs":"Ukázkový náhrdelník","en":"Sample necklace","uk":"Зразкове намисто"}', '{"cs":"Ukázkový text."}', '{"cs":"Náhrdelníky","en":"Necklaces","uk":"Намиста"}', 196800, '["/demo/hero.webp"]', '[]', true, 'active', 7);
