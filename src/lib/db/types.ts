@@ -53,6 +53,11 @@ export type Settings = {
   donio: string;
   heroImage: string;
   founderImage: string;
+  /** Cena dopravy v Kč: výdejní místo Zásilkovny a doručení domů. */
+  shippingPoint: number;
+  shippingHome: number;
+  /** Obchodní podmínky e-shopu (HTML z editoru, česky). */
+  shopTerms: string;
   about: Localized;
 };
 
@@ -105,3 +110,46 @@ export type AdminDonation = {
 };
 
 export type Rpc = <T>(fn: string, args?: Record<string, unknown>) => Promise<T>;
+
+// ---------------------------------------------------------------- e-shop
+
+export type ProductSize = { size: string; inStock: boolean };
+export type ProductCard = {
+  id: string;
+  slug: string;
+  title: Localized;
+  summary: Localized;
+  category: Localized;
+  price: number;
+  image: string | null;
+  inStock: boolean;
+  status: "draft" | "active";
+};
+export type ProductDetail = ProductCard & { description: Localized; images: string[]; sizes: ProductSize[] };
+export type AdminProduct = ProductDetail & { sort: number };
+
+export type Shipping = "point" | "home";
+export type OrderStatus = "pending" | "paid" | "shipped" | "cancelled" | "refunded";
+export type OrderItem = { productId: string; slug: string; title: Localized; size: string | null; qty: number; price: number; image: string | null };
+export type Order = {
+  id: string;
+  number: number;
+  email: string;
+  name: string;
+  phone: string;
+  locale: Locale;
+  shipping: Shipping;
+  shippingCzk: number;
+  point: { id: string; name: string; address: string } | null;
+  address: { street: string; city: string; zip: string } | null;
+  items: OrderItem[];
+  itemsCzk: number;
+  total: number;
+  note: string | null;
+  status: OrderStatus;
+  provider: "demo" | "stripe";
+  adminNote: string;
+  createdAt: string;
+  paidAt: string | null;
+  shippedAt: string | null;
+};

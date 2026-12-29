@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AchievementCard } from "@/components/achievement";
+import { ProductCard } from "@/components/product";
 import { Photo, ProjectCard } from "@/components/project";
 import { Link } from "@/i18n/routing";
 import { db } from "@/lib/db";
@@ -22,7 +23,9 @@ export default async function Home() {
   const nav = await getTranslations("nav");
   const site = await getTranslations("site");
   const a = await getTranslations("achievements");
-  const [projects, stats, { show }, achievements, fund] = await Promise.all([db.projects(), db.stats(), getMoney(locale), db.achievements(3), getFund()]);
+  const [projects, stats, { show }, achievements, fund, products] = await Promise.all([db.projects(), db.stats(), getMoney(locale), db.achievements(3), getFund(), db.products()]);
+  const shopItems = products.filter((p) => p.inStock).slice(0, 4);
+  const shop = await getTranslations("shop");
   const about = fund.about.cs ? pickText(fund.about, locale) : { text: t("aboutText"), fallback: false };
   const active = projects.filter((p) => p.status === "active").slice(0, 3);
   const done = projects.filter((p) => p.status === "completed").slice(0, 3);
@@ -105,6 +108,23 @@ export default async function Home() {
             )}
             <Link href="/uspechy" className="btn btn-outline bg-transparent sm:hidden">{a("all")}</Link>
           </div>
+        </section>
+      )}
+
+      {shopItems.length > 0 && (
+        <section aria-labelledby="eshop" className="wrap flex flex-col gap-6 py-10 sm:gap-7 sm:py-16">
+          <div className="reveal flex flex-wrap items-end justify-between gap-4">
+            <div className="flex max-w-2xl flex-col gap-2">
+              <p className="eyebrow">{shop("title")}</p>
+              <h2 id="eshop" className="text-[27px] sm:text-[38px]">{shop("homeTitle")}</h2>
+              <p className="leading-relaxed text-body">{shop("homeText")}</p>
+            </div>
+            <Link href="/obchod" className="link-strong hidden sm:inline">{shop("all")}</Link>
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
+            {shopItems.map((p) => <ProductCard key={p.id} product={p} />)}
+          </div>
+          <Link href="/obchod" className="btn btn-outline sm:hidden">{shop("all")}</Link>
         </section>
       )}
 

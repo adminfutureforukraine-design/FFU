@@ -74,3 +74,21 @@ insert into achievements (published_on, title, body, image, is_published) values
  '{"cs":"Ukázkový text o úspěchu, který nepatří k žádné sbírce.","en":"Sample text about an achievement not tied to any campaign.","uk":"Зразок тексту про успіх, не пов’язаний із жодним збором."}',
  '/demo/team.webp', true),
 (current_date - 2, '{"cs":"Rozepsaný úspěch (skrytý)"}', '{}', null, false);
+
+-- Ukázkové produkty e-shopu: tričko s velikostmi (jedna vyprodaná), doplněk bez velikostí, koncept a vyprodaný kus.
+insert into products (slug, title, summary, description, category, price_czk, images, sizes, in_stock, status, sort) values
+('ukazkove-tricko',
+ '{"cs":"Ukázkové tričko","en":"Sample T-shirt","uk":"Зразкова футболка"}',
+ '{"cs":"Ukázkový text: bavlněné tričko s logem fondu.","en":"Sample text: cotton T-shirt with the fund logo.","uk":"Зразок тексту: бавовняна футболка з логотипом фонду."}',
+ '{"cs":"<p>Ukázkový popis produktu. <strong>Zisk z prodeje jde na sbírky fondu.</strong></p>"}',
+ '{"cs":"Trička","en":"T-shirts","uk":"Футболки"}',
+ 125000, '["/demo/team.webp","/demo/supplies.webp"]',
+ '[{"size":"S","inStock":true},{"size":"M","inStock":true},{"size":"L","inStock":false},{"size":"XL","inStock":true}]', true, 'active', 1),
+('ukazkovy-naramek',
+ '{"cs":"Ukázkový náramek","en":"Sample bracelet","uk":"Зразковий браслет"}',
+ '{"cs":"Ukázkový text: ručně pletený náramek.","en":"Sample text: hand-braided bracelet.","uk":"Зразок тексту: плетений вручну браслет."}',
+ '{"cs":"<p>Ukázkový popis doplňku.</p>"}', '{"cs":"Doplňky","en":"Accessories","uk":"Аксесуари"}',
+ 56000, '["/demo/meadow.webp"]', '[]', true, 'active', 2),
+('ukazka-vyprodano', '{"cs":"Vyprodaný produkt"}', '{"cs":"Ukázka vyprodaného produktu."}', '{}', '{"cs":"Doplňky"}',
+ 30000, '["/demo/rehab.webp"]', '[]', false, 'active', 3),
+('ukazka-koncept', '{"cs":"Rozpracovaný produkt (skrytý)"}', '{}', '{}', '{}', 10000, '[]', '[]', true, 'draft', 4);

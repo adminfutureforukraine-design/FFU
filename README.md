@@ -34,6 +34,9 @@ Databáze běží v paměti. Po vypnutí serveru se vše vrátí na ukázková d
 | Administrace | `src/app/admin/`, `src/components/admin/` |
 | Databáze a pravidla přístupu | `supabase/migrations/` |
 | Předvolené částky a limity | `src/lib/money.ts` |
+| Produkty e-shopu | v administraci, E-shop |
+| Objednávky | v administraci, Objednávky |
+| Cena dopravy, obchodní podmínky | v administraci, Údaje fondu → E-shop |
 
 ## Kontroly
 
@@ -83,6 +86,16 @@ Kód je připravený, ale se skutečnými účty zatím nevyzkoušený.
 5. Bankovní účet: vyplnit IBAN v administraci, Údaje fondu. Do té doby platí `BANK_IBAN` ze serveru. QR kód pak vyzkoušet bankovní aplikací.
 6. Kurz eura: do tabulky `exchange_rates` vložit aktuální kurz. Bez něj web ukazuje jen koruny.
 
+## E-shop
+
+- Ceny jsou v Kč a doprava jen po Česku přes Zásilkovnu (výdejní místo nebo domů). Cenu objednávky vždy počítá
+  databáze z vlastních produktů, ne z košíku v prohlížeči. Platí se kartou přes Stripe.
+- Výběr výdejního místa potřebuje na serveru proměnnou `PACKETA_API_KEY` (klientská sekce Zásilkovny → API klíč).
+  Bez ní web nabízí jen doručení na adresu.
+- Po zaplacení přijde zákazníkovi potvrzení a fondu upozornění na e-mail z Údajů fondu.
+- Zásilky se zakládají ručně v klientské sekci Zásilkovny, objednávku pak v administraci přepněte na „Odesláno“.
+- Převod ze starého webu: Administrace → E-shop → „Převést produkty ze starého webu“ (jen dokud běží starý web).
+
 ## Co ještě chybí
 
 - logo ve vektoru (SVG): teď je na webu PNG z dodaného obrázku, ostré je zhruba do dvojnásobné velikosti
@@ -90,6 +103,8 @@ Kód je připravený, ale se skutečnými účty zatím nevyzkoušený.
 - fotka a příběh zakladatele v části „Kdo za fondem stojí“ (nahrává se v administraci, Údaje fondu)
 - denní stahování kurzu ČNB a noční záloha databáze (potřebují Supabase)
 - převod obsahu a přesměrování adres ze starého webu
+- automatické zakládání zásilek přes API Zásilkovny a hlídání počtu kusů na skladě
+- zásady ochrany osobních údajů musí pokrýt i e-shop (Stripe, Zásilkovna)
 - PDF potvrzení o daru (až fond řekne, jestli a v jaké podobě ho vydává)
 - galerie více fotek u sbírky
 - měření návštěvnosti a hlídání chyb

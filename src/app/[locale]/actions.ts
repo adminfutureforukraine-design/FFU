@@ -8,7 +8,7 @@ import { getPathname, routing } from "@/i18n/routing";
 import { db } from "@/lib/db";
 import { isDemo } from "@/lib/env";
 import { parseAmount, pickText } from "@/lib/money";
-import { completeDonation, createCheckout } from "@/lib/payments";
+import { completeDonation, completeOrder, createCheckout, createOrderCheckout } from "@/lib/payments";
 import { clientIp } from "@/lib/client-ip";
 import { allow } from "@/lib/rate-limit";
 
@@ -92,4 +92,73 @@ export async function finishDemoPayment(data: FormData) {
   const rate = (await db.rate())!.eurCzk;
   await completeDonation(id, `demo_${id}`, donation.currency === "EUR" ? Math.round(donation.amount * rate) : donation.amount);
   redirect(getPathname({ locale, href: { pathname: "/dekujeme", query: { d: id } } }));
+}
+
+// ---------------------------------------------------------------- e-shop
+
+export type OrderState = { error?: "invalid" | "terms" | "unavailable" | "payment" | "tooMany" | "point"; field?: string };
+
+const OrderForm = z.object({
+  locale: z.enum(routing.locales),
+  items: z.array(z.object({ slug: z.string().regex(/^[a-z0-9-]{1,100}$/), size: z.string().max(10).nullable(), qty: z.number().int().min(1).max(20) })).min(1).max(30),
+  name: z.string().trim().min(3).max(100),
+  email: z.email().max(200),
+  phone: z.string().trim().regex(/^\+?[\d ]{9,20}$/),
+  shipping: z.enum(["point", "home"]),
+  pointId: z.string().trim().max(20).default(""),
+  pointName: z.string().trim().max(200).default(""),
+  pointAddress: z.string().trim().max(300).default(""),
+  street: z.string().trim().max(150).default(""),
+  city: z.string().trim().max(100).default(""),
+  zip: z.string().trim().max(10).default(""),
+  note: z.string().trim().max(500).default(""),
+  terms: z.string().optional(),
+  consent: z.string().optional(),
+});
+
+export async function startOrder(_: OrderState, data: FormData): Promise<OrderState> {
+  let items: unknown;
+  try {
+    items = JSON.parse(String(data.get("items") ?? "[]"));
+  } catch {
+    return { error: "unavailable" };
+  }
+  const parsed = OrderForm.safeParse({ ...Object.fromEntries(data), items });
+  if (!parsed.success) return { error: "invalid", field: String(parsed.error.issues[0].path[0]) };
+  const f = parsed.data;
+  if (!f.terms) return { error: "terms" };
+  if (f.shipping === "point" && !/^\d{1,12}$/.test(f.pointId)) return { error: "point" };
+  if (f.shipping === "home" && (!f.street || !f.city || !/^\d{3} ?\d{2}$/.test(f.zip))) return { error: "invalid", field: !f.street ? "street" : !f.city ? "city" : "zip" };
+
+  const ip = clientIp(await headers());
+  if (!allow(`order:${ip}`, 8, 60_000) || !allow(`order-mail:${f.email.toLowerCase()}`, 8, 10 * 60_000)) return { error: "tooMany" };
+
+  let url: string;
+  try {
+    const order = await db.createOrder({
+      items: f.items, name: f.name, email: f.email, phone: f.phone.replace(/\s/g, ""), locale: f.locale, shipping: f.shipping,
+      point: f.shipping === "point" ? { id: f.pointId, name: f.pointName, address: f.pointAddress } : null,
+      address: f.shipping === "home" ? { street: f.street, city: f.city, zip: f.zip.replace(/\s/g, "") } : null,
+      note: f.note, consent: Boolean(f.consent), provider: isDemo ? "demo" : "stripe",
+    });
+    const messages = (await import(`../../../messages/${f.locale}.json`)).default as { shop: Record<string, string> };
+    url = await createOrderCheckout(order, `${messages.shop.shipping}: ${f.shipping === "point" ? messages.shop.point : messages.shop.home}`);
+  } catch (e) {
+    const message = String(e);
+    if (/product_unavailable|size_unavailable|order_empty|bad_quantity/.test(message)) return { error: "unavailable" };
+    console.error("Objednávku se nepodařilo připravit", e);
+    return { error: "payment" };
+  }
+  redirect(url);
+}
+
+/** Zkušební platba objednávky. Mimo demo režim nedělá nic. */
+export async function finishDemoOrder(data: FormData) {
+  if (!isDemo) throw new Error("Jen v testovací verzi");
+  const id = z.uuid().parse(data.get("id"));
+  const order = await db.order(id);
+  if (!order) throw new Error("Objednávka neexistuje");
+  if (data.get("result") !== "paid") redirect(getPathname({ locale: order.locale, href: "/kosik" }));
+  await completeOrder(id, `demo_${id}`, order.total);
+  redirect(getPathname({ locale: order.locale, href: { pathname: "/objednavka", query: { o: id } } }));
 }

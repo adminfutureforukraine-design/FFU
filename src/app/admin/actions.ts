@@ -48,8 +48,11 @@ const FIELD: Record<string, string> = {
 const okImage = (url: string) => {
   if (!url) return true;
   if (isDemo) return url.startsWith("/demo/") || /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(url);
-  const base = `${requireEnv("SUPABASE_URL").replace(/\/$/, "")}/storage/v1/object/public/covers/`;
-  return url.startsWith(base) && /^[0-9a-f-]{36}\.jpg$/.test(url.slice(base.length));
+  const root = `${requireEnv("SUPABASE_URL").replace(/\/$/, "")}/storage/v1/object/public/`;
+  if (!url.startsWith(root)) return false;
+  const rest = url.slice(root.length);
+  // covers: nahrané v administraci (vždy JPEG), products: převedené ze starého e-shopu.
+  return /^covers\/[0-9a-f-]{36}\.jpg$/.test(rest) || /^products\/[0-9a-f-]{36}\.(jpg|png|webp)$/.test(rest);
 };
 
 export async function saveProject(input: ProjectInput): Promise<{ error: string } | { id: string }> {
@@ -156,6 +159,9 @@ const Settings = z.object({
   donio: z.union([z.literal(""), z.string().trim().regex(/^https:\/\/donio\.cz\/widget2?\/\d{1,10}$/)]),
   heroImage: z.string().max(4_000_000),
   founderImage: z.string().max(4_000_000),
+  shippingPoint: z.number().int().min(0).max(5000),
+  shippingHome: z.number().int().min(0).max(5000),
+  shopTerms: z.string().max(200_000),
   about: localized(2000),
 });
 export type SettingsInput = z.input<typeof Settings>;
@@ -163,7 +169,7 @@ export type SettingsInput = z.input<typeof Settings>;
 const SETTINGS_FIELD: Record<string, string> = {
   name: "Název fondu", companyId: "IČO (8 číslic)", address: "Adresa", email: "E-mail", phone: "Telefon",
   statute: "Odkaz na statut", reports: "Odkaz na výroční zprávy", iban: "IBAN", accountLabel: "Číslo účtu",
-  facebook: "Facebook", instagram: "Instagram", x: "X", donio: "Widget Donio", heroImage: "Úvodní fotka", founderImage: "Fotka zakladatele", about: "Kdo za fondem stojí",
+  facebook: "Facebook", instagram: "Instagram", x: "X", donio: "Widget Donio", heroImage: "Úvodní fotka", founderImage: "Fotka zakladatele", shippingPoint: "Doprava na výdejní místo", shippingHome: "Doprava domů", shopTerms: "Obchodní podmínky", about: "Kdo za fondem stojí",
 };
 
 export async function saveSettings(input: SettingsInput): Promise<{ error: string } | { saved: SettingsData }> {
@@ -179,7 +185,7 @@ export async function saveSettings(input: SettingsInput): Promise<{ error: strin
   const iban = s.iban.replace(/\s/g, "").toUpperCase();
   if (iban && !validIban(iban)) return { error: "IBAN nesedí, nejspíš je v něm překlep. Opište ho z výpisu z banky." };
   if (!iban && s.accountLabel) return { error: "K číslu účtu vyplňte i IBAN, z něj se tvoří QR kód." };
-  return { saved: await db.saveSettings({ ...s, iban: iban.replace(/(.{4})(?=.)/g, "$1 "), about: filled(s.about) }) };
+  return { saved: await db.saveSettings({ ...s, shopTerms: s.shopTerms === "<p></p>" ? "" : cleanHtml(s.shopTerms), iban: iban.replace(/(.{4})(?=.)/g, "$1 "), about: filled(s.about) }) };
 }
 
 const AchievementSchema = z.object({
@@ -242,4 +248,79 @@ export async function signIn(_: { error?: string }, data: FormData): Promise<{ e
 export async function signOut() {
   if (!isDemo) await (await supabaseAuth()).auth.signOut();
   redirect("/admin/prihlaseni");
+}
+
+// ---------------------------------------------------------------- e-shop
+
+const ProductSchema = z.object({
+  id: z.uuid().nullable(),
+  slug: text(80),
+  title: localized(150),
+  summary: localized(600),
+  description: localized(50_000),
+  category: localized(60),
+  price: z.number().int().min(1).max(1_000_000),
+  images: z.array(z.string().max(4_000_000)).max(12),
+  sizes: z.array(z.object({ size: z.string().trim().min(1).max(10), inStock: z.boolean() })).max(20),
+  inStock: z.boolean(),
+  status: z.enum(["draft", "active"]),
+  sort: z.number().int().min(-1000).max(1000),
+});
+export type ProductInput = z.input<typeof ProductSchema>;
+
+export async function saveProduct(input: ProductInput): Promise<{ error: string } | { id: string }> {
+  await requireAdmin();
+  const parsed = ProductSchema.safeParse(input);
+  if (!parsed.success) return { error: `Zkontrolujte pole ${String(parsed.error.issues[0].path[0])}.` };
+  const p = parsed.data;
+  if (!p.title.cs) return { error: "Vyplňte český název." };
+  const slug = slugify(p.slug || p.title.cs);
+  if (!slug) return { error: "Vyplňte adresu stránky, z názvu ji nejde vytvořit." };
+  if (!p.images.every(okImage)) return { error: "Některou fotku nahrajte znovu." };
+  const sizes = p.sizes.filter((s, i, all) => all.findIndex((x) => x.size.toLowerCase() === s.size.toLowerCase()) === i);
+  try {
+    return await db.saveProduct({
+      ...p, slug, sizes, price: p.price * 100,
+      title: filled(p.title), summary: filled(p.summary), category: filled(p.category),
+      description: filled(Object.fromEntries(Object.entries(p.description).map(([l, html]) => [l, html === "<p></p>" ? "" : cleanHtml(html)]))),
+    });
+  } catch (e) {
+    if (String(e).includes("products_slug_key")) return { error: "Tuhle adresu už používá jiný produkt." };
+    console.error("Uložení produktu selhalo", e);
+    return { error: "Produkt se nepodařilo uložit. Zkuste to znovu." };
+  }
+}
+
+export async function deleteProduct(id: string) {
+  await requireAdmin();
+  await db.deleteProduct(z.uuid().parse(id));
+  redirect("/admin/obchod");
+}
+
+const OrderUpdate = z.object({
+  id: z.uuid(),
+  status: z.enum(["pending", "paid", "shipped", "cancelled", "refunded"]),
+  note: z.string().max(2000),
+});
+
+export async function saveOrder(input: z.input<typeof OrderUpdate>): Promise<{ error?: string }> {
+  await requireAdmin();
+  const parsed = OrderUpdate.safeParse(input);
+  if (!parsed.success) return { error: "Zkontrolujte stav a poznámku." };
+  await db.setOrder(parsed.data.id, parsed.data.status, parsed.data.note);
+  return {};
+}
+
+/** Jednorázový převod produktů ze starého webu (WooCommerce). Jen pro přihlášeného správce. */
+export async function importLegacyShop(): Promise<{ error: string } | { text: string }> {
+  await requireAdmin();
+  if (isDemo) return { error: "V testovací verzi se ze starého webu nic nepřevádí." };
+  try {
+    const { importLegacyShop: run } = await import("@/lib/legacy-shop");
+    const r = await run();
+    return { text: `Převedeno ${r.imported} produktů a ${r.photos} fotek.${r.terms ? " Převzaty i obchodní podmínky (Údaje fondu)." : ""}${r.failedPhotos ? ` ${r.failedPhotos} fotek se nepodařilo stáhnout, doplňte je ručně.` : ""}` };
+  } catch (e) {
+    console.error("Převod e-shopu selhal", e);
+    return { error: "Starý web se nepodařilo načíst. Zkuste to znovu za chvíli." };
+  }
 }

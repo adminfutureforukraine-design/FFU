@@ -5,13 +5,14 @@ import { useState, useTransition } from "react";
 import { saveSettings, type SettingsInput } from "@/app/admin/actions";
 import type { Locale, Settings } from "@/lib/db/types";
 import { ImagePicker } from "./image-picker";
+import { RichText } from "./rich-text";
 import { full, LANGS } from "./localized-fields";
 
 const group = "flex flex-col gap-1.5";
 const label = "text-sm font-semibold";
 const hint = "text-[13px] text-muted";
 
-type Key = Exclude<keyof SettingsInput, "about" | "heroImage" | "founderImage">;
+type Key = Exclude<keyof SettingsInput, "about" | "heroImage" | "founderImage" | "shippingPoint" | "shippingHome" | "shopTerms">;
 const FIELDS: { section: string; note?: string; fields: [Key, string, string?, string?][] }[] = [
   {
     section: "Fond",
@@ -98,6 +99,25 @@ export function SettingsForm({ settings, hasEnvAccount }: { settings: Settings; 
           ))}
         </fieldset>
       ))}
+
+      <fieldset className="flex flex-col gap-4 rounded-card border border-line p-5">
+        <legend className="px-1 text-lg font-bold">E-shop</legend>
+        <p className={hint}>Doprava jen po Česku přes Zásilkovnu. Cena se připočte k objednávce. Výběr výdejního místa potřebuje na serveru proměnnou PACKETA_API_KEY.</p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {([["shippingPoint", "Doprava na výdejní místo (Kč)"], ["shippingHome", "Doprava domů (Kč)"]] as const).map(([key, name]) => (
+            <div key={key} className={group}>
+              <label htmlFor={key} className={label}>{name}</label>
+              <input id={key} inputMode="numeric" className="field" value={String(s[key])}
+                onChange={(e) => set({ [key]: Number(e.target.value.replace(/\D/g, "").slice(0, 4)) })} />
+            </div>
+          ))}
+        </div>
+        <div className={group}>
+          <span className={label}>Obchodní podmínky e-shopu</span>
+          <span className={hint}>Ukazují se na stránce Obchodní podmínky a odkazuje na ně pokladna. Závazné znění je české.</span>
+          <RichText label="Obchodní podmínky" value={s.shopTerms} onChange={(shopTerms) => set({ shopTerms })} />
+        </div>
+      </fieldset>
 
       <fieldset className="flex flex-col gap-4 rounded-card border border-line p-5">
         <legend className="px-1 text-lg font-bold">Fotky na úvodní stránce</legend>

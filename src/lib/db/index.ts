@@ -2,7 +2,8 @@ import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import { isDemo, requireEnv } from "../env";
 import type {
-  Achievement, AdminDonation, AdminProject, DonationResult, PaidDonation, ProjectCard, ProjectDetail, Rpc, Settings, Stats,
+  Achievement, AdminDonation, AdminProduct, AdminProject, DonationResult, Order, OrderStatus, PaidDonation, ProductCard, ProductDetail,
+  ProjectCard, ProjectDetail, Rpc, Settings, Stats,
 } from "./types";
 
 const store = globalThis as unknown as { __rpc?: Promise<Rpc> };
@@ -58,4 +59,19 @@ export const db = {
   deleteAchievement: (id: string) => rpc<{ id: string } | null>("admin_delete_achievement", { p_id: id }),
   adminDonations: () => rpc<AdminDonation[]>("admin_donations"),
   isAdmin: (userId: string) => rpc<boolean>("is_admin", { p_user: userId }),
+
+  products: () => rpc<ProductCard[]>("public_products"),
+  product: (slug: string) => rpc<ProductDetail | null>("public_product", { p_slug: slug }),
+  createOrder: (p: Record<string, unknown>) => rpc<Order>("create_order", { p }),
+  markOrderPaid: (id: string, ref: string, amountCzk: number) =>
+    rpc<Order | null>("mark_order_paid", { p_id: id, p_ref: ref, p_amount_czk: amountCzk }),
+  markOrderRefunded: (ref: string) => rpc<boolean | null>("mark_order_refunded", { p_ref: ref }),
+  order: (id: string) => rpc<Order | null>("order_result", { p_id: id }),
+  adminProducts: () => rpc<ProductCard[]>("admin_products"),
+  adminProduct: (id: string) => rpc<AdminProduct | null>("admin_product", { p_id: id }),
+  saveProduct: (p: Record<string, unknown>) => rpc<{ id: string }>("admin_save_product", { p }),
+  deleteProduct: (id: string) => rpc<{ id: string } | null>("admin_delete_product", { p_id: id }),
+  adminOrders: () => rpc<Order[]>("admin_orders"),
+  adminOrder: (id: string) => rpc<Order | null>("admin_order", { p_id: id }),
+  setOrder: (id: string, status: OrderStatus, note: string) => rpc<Order>("admin_set_order", { p_id: id, p_status: status, p_note: note }),
 };

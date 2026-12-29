@@ -23,7 +23,8 @@ export function contentSecurityPolicy(nonce: string, opts: { dev: boolean; https
     "font-src": ["'self'"],
     "connect-src": ["'self'", ...(opts.dev ? ["ws:"] : [])],
     "media-src": ["'self'"],
-    "frame-src": ["'self'", "https://donio.cz"],
+    // Donio widget a výběr výdejního místa Zásilkovny.
+    "frame-src": ["'self'", "https://donio.cz", "https://widget.packeta.com"],
     "worker-src": ["'self'", "blob:"],
     "manifest-src": ["'self'"],
     "object-src": ["'none'"],

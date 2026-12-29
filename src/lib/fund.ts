@@ -20,6 +20,9 @@ const DEFAULTS: Settings = {
   donio: "",
   heroImage: "",
   founderImage: "",
+  shippingPoint: 149,
+  shippingHome: 149,
+  shopTerms: "",
   about: {},
 };
 

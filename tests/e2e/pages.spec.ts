@@ -12,6 +12,7 @@ for (const url of pages) {
     const errors: string[] = [];
     page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
     page.on("pageerror", (e) => errors.push(String(e)));
+    await page.emulateMedia({ reducedMotion: "reduce" });
     const response = await page.goto(url);
     expect(response?.status()).toBe(200);
     expect(response?.headers()["x-robots-tag"]).toContain("noindex");
