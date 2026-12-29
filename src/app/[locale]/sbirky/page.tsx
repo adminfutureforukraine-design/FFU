@@ -23,15 +23,15 @@ export default async function Campaigns({ searchParams }: { searchParams: Promis
   ];
   const current = filters.find((f) => f.key === stav) ?? filters[0];
   return (
-    <div className="wrap flex flex-col gap-8 py-10 sm:pt-12 sm:pb-20">
+    <div className="wrap flex flex-col gap-7 py-8 sm:pt-10 sm:pb-16">
       <div className="flex flex-col gap-3">
-        <h1 className="text-4xl">{t("title")}</h1>
-        <p className="max-w-[680px] text-[17px] leading-normal text-body">{t("lead")}</p>
+        <h1 className="text-4xl sm:text-[56px]">{t("title")}</h1>
+        <p className="max-w-[680px] text-base sm:text-lg leading-normal text-body">{t("lead")}</p>
       </div>
       <nav aria-label={t("filter")} className="flex flex-wrap gap-2">
         {filters.map((f) => (
           <Link key={f.label} href={{ pathname: "/sbirky", query: f.key ? { stav: f.key } : {} }} aria-current={f === current ? "page" : undefined}
-            className={`inline-flex min-h-11 items-center rounded-full border px-5 text-sm ${f === current ? "border-ink bg-ink text-white" : "border-field hover:bg-soft"}`}>
+            className={`inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-bold transition-colors sm:px-5 ${f === current ? "border-ink bg-ink text-white" : "border-line hover:bg-soft"}`}>
             {f.label} ({f.list.length})
           </Link>
         ))}

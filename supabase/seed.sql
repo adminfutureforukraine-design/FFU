@@ -48,3 +48,14 @@ where p.slug = 'rehabilitace-deti';
 
 update donations set status = 'paid', payment_ref = 'seed_' || id,
   amount_czk = case currency when 'EUR' then amount * 25 else amount end;
+
+-- Ilustrační fotky z návrhu vzhledu. Jsou jen v ukázkových datech, na ostrý web se nedostanou.
+update projects set cover_image = '/demo/' || v.file
+from (values
+  ('rehabilitace-deti', 'children.webp'),
+  ('rehabilitace-vojaku', 'rehab.webp'),
+  ('odminovani', 'meadow.webp'),
+  ('ukazka-bez-prekladu', 'team.webp'),
+  ('ukazka-dokoncena', 'supplies.webp')
+) as v (slug, file)
+where projects.slug = v.slug;

@@ -1,40 +1,62 @@
 @import "tailwindcss";
-@import "@fontsource-variable/inter";
+@import "@fontsource-variable/noto-sans";
 
-/* Vzhled se mění tady. Až grafička dodá návrh, stačí přepsat tyto hodnoty a pak doladit komponenty. */
+/* Vzhled podle prototypu. Barvy, písmo a zaoblení se mění tady, jinde v kódu se neopakují
+   (výjimka: náhledy pro sítě a e-maily, ty mají barvy v src/lib/brand.ts). */
 @theme {
-  --font-sans: "Inter Variable", system-ui, sans-serif;
-  --color-ink: #1a1a1a;
-  --color-body: #404040;
-  --color-muted: #595959;
-  --color-line: #d4d4d4;
-  --color-field: #8c8c8c;
-  --color-soft: #f3f3f3;
-  --color-photo: #ececec;
-  --color-accent: #1a1a1a;
-  --color-on-accent: #ffffff;
-  --color-danger: #b42318;
-  --color-test: #ffe58a;
-  --radius-control: 6px;
-  --radius-card: 8px;
+  --font-sans: "Noto Sans Variable", system-ui, sans-serif;
+  --color-ink: #123955;
+  --color-deep: #0b2940;
+  --color-blue: #22688d;
+  --color-body: #304b5c;
+  --color-muted: #526a76;
+  --color-line: #cbd6da;
+  --color-field: #7d96a3;
+  --color-soft: #f2f6f7;
+  --color-tint: #e6f1f5;
+  --color-photo: #dde6e8;
+  --color-track: #dce7ea;
+  --color-accent: #f8ca43;
+  --color-accent-hover: #eab92e;
+  --color-on-accent: #132d3d;
+  --color-success: #27694b;
+  --color-success-soft: #e8f4eb;
+  --color-danger: #a5272c;
+  --color-danger-soft: #fff5f5;
+  --color-test: #fff2be;
+  --radius-control: 8px;
+  --radius-card: 16px;
+  --shadow-panel: 0 12px 32px #12395512;
 }
 
 @layer base {
   html { scroll-behavior: smooth; }
   body { @apply bg-white font-sans text-ink antialiased; }
-  h1, h2, h3 { @apply font-bold leading-tight text-balance; }
-  a, button, input, select, textarea, summary { @apply outline-offset-2 focus-visible:outline-3 focus-visible:outline-ink; }
+  h1, h2, h3 { @apply font-bold leading-[1.18] tracking-[-0.025em] text-balance; }
+  a, button, input, select, textarea, summary { @apply outline-offset-2 focus-visible:outline-3 focus-visible:outline-blue; }
   button, summary, select, input[type="checkbox"], input[type="radio"] { cursor: pointer; }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, ::before, ::after { transition: none !important; }
+  }
 }
 
-@utility wrap { @apply mx-auto w-full max-w-[1200px] px-4 sm:px-10; }
-@utility btn { @apply inline-flex min-h-12 items-center justify-center rounded-control px-7 text-center font-semibold; }
-@utility btn-primary { @apply bg-accent text-on-accent hover:opacity-85 disabled:opacity-60; }
-@utility btn-outline { @apply border border-ink bg-white hover:bg-soft; }
-@utility btn-small { @apply inline-flex min-h-11 items-center justify-center rounded-control border border-field bg-white px-3.5 text-sm hover:bg-soft; }
-@utility field { @apply min-h-12 w-full rounded-control border border-field bg-white px-3.5; }
+@utility wrap { @apply mx-auto w-full max-w-[1208px] px-[18px] sm:px-6; }
+@utility btn { @apply inline-flex min-h-12 items-center justify-center rounded-control border border-transparent px-6 py-2 text-center leading-tight font-bold transition-colors; }
+@utility btn-primary { @apply bg-accent text-on-accent hover:bg-accent-hover disabled:opacity-60; }
+@utility btn-outline { @apply border-ink bg-white hover:bg-tint; }
+@utility btn-small { @apply inline-flex min-h-11 items-center justify-center rounded-control border border-line bg-white px-3 text-[13px] font-bold transition-colors hover:border-blue hover:bg-soft; }
+@utility field { @apply min-h-12 w-full rounded-control border border-field bg-white px-3.5 hover:border-blue aria-invalid:border-2 aria-invalid:border-danger aria-invalid:bg-danger-soft; }
 @utility link { @apply underline underline-offset-2 hover:no-underline; }
+@utility link-strong { @apply font-bold text-blue underline-offset-4 hover:underline; }
+@utility panel { @apply rounded-card border border-line bg-white shadow-panel; }
+@utility amount { @apply flex min-h-12 cursor-pointer items-center justify-center rounded-control border border-line bg-white px-2 text-center text-[15px] font-bold transition-colors hover:border-blue hover:bg-soft has-checked:border-blue has-checked:bg-tint has-checked:ring-1 has-checked:ring-blue has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-blue; }
+
+/* Krátký nadpisek se žlutou značkou nad hlavním nadpisem. */
+.eyebrow {
+  @apply flex items-center gap-2.5 text-[13px] font-bold tracking-[0.06em] text-blue uppercase;
+  &::before { content: ""; @apply h-[7px] w-5 rounded-[1px] bg-accent; }
+}
 
 .prose-text {
   @apply text-base leading-[1.7] text-body;
@@ -45,5 +67,5 @@
   & ul { @apply list-disc pl-6; }
   & ol { @apply list-decimal pl-6; }
   & a { @apply underline; }
-  & blockquote { @apply border-l border-field pl-4; }
+  & blockquote { @apply border-l-4 border-accent pl-4; }
 }

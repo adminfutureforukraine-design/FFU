@@ -9,7 +9,7 @@ const config: NextConfig = {
   experimental: { serverActions: { bodySizeLimit: "5mb" } },
   serverExternalPackages: ["@electric-sql/pglite"],
   outputFileTracingIncludes: {
-    "/**": ["./supabase/**/*.sql", "./src/lib/db/*.sql", "./node_modules/@fontsource/inter/files/inter-*-700-normal.woff"],
+    "/**": ["./supabase/**/*.sql", "./src/lib/db/*.sql", "./src/assets/noto-sans-bold.woff"],
   },
   async headers() {
     return [

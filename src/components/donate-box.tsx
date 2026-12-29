@@ -16,10 +16,10 @@ export function DonateBox({ slug, currency }: { slug: string; currency: Currency
   return (
     <>
       <fieldset>
-        <legend className="mb-2.5 text-sm font-semibold">{t("pick")}</legend>
+        <legend className="mb-2.5 text-sm font-bold">{t("pick")}</legend>
         <div className="grid grid-cols-2 gap-2">
           {options.map((n) => (
-            <label key={n ?? "other"} className="flex min-h-12 cursor-pointer items-center justify-center rounded-control border border-field px-2 text-center font-semibold has-checked:border-ink has-checked:bg-soft has-checked:ring-1 has-checked:ring-ink has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink">
+            <label key={n ?? "other"} className="amount">
               <input type="radio" name="amount" className="sr-only" checked={amount === n} onChange={() => setAmount(n)} />
               {n === null ? t("other") : label(n)}
             </label>

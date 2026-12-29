@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 const card = "flex flex-col gap-3.5";
-const faqItem = "rounded-control border border-line px-4 py-3.5 [&>summary]:font-semibold [&>:not(summary)]:mt-2.5 [&>:not(summary)]:text-sm [&>:not(summary)]:text-body";
+const faqItem = "rounded-control border border-line px-4 py-3.5 [&>summary]:font-bold [&>:not(summary)]:mt-2.5 [&>:not(summary)]:text-sm [&>:not(summary)]:text-body";
 
 export default async function Campaign({ params }: Props) {
   const { slug } = await params;
@@ -48,42 +48,40 @@ export default async function Campaign({ params }: Props) {
   const url = absolute(locale, { pathname: "/sbirky/[slug]", params: { slug } });
 
   return (
-    <div className="wrap flex flex-col gap-8 py-5 sm:gap-10 sm:pb-20">
+    <div className="wrap flex flex-col gap-4 pt-4 pb-10 sm:pb-16">
       <nav aria-label={t("nav.breadcrumb")} className="text-sm text-muted">
         <Link href="/" className="link">{t("nav.home")}</Link> / <Link href="/sbirky" className="link">{t("nav.campaigns")}</Link> / <span lang={lang(title.fallback)}>{title.text}</span>
       </nav>
-      {untranslated && <p className="rounded-control bg-soft px-4 py-3 text-sm">{c("untranslated")}</p>}
+      {untranslated && <p className="rounded-control bg-test px-4 py-3 text-sm text-[#5a4520]">{c("untranslated")}</p>}
 
-      <section className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-10">
-        <Photo src={project.cover} label={c("photo")} className="aspect-2/1 lg:aspect-16/10" />
-        <aside aria-label={c("donateBox")} className="flex flex-col gap-4 rounded-card border-ink lg:border-2 lg:p-7">
-          <h1 className="text-[26px] lg:text-3xl" lang={lang(title.fallback)}>{title.text}</h1>
+      {/* Na mobilu jde panel s částkou první, na počítači je vpravo vedle fotky a příběhu. */}
+      <div className="grid items-start gap-7 lg:grid-cols-[minmax(0,1.56fr)_minmax(0,1fr)] lg:grid-rows-[auto_auto_1fr] lg:gap-9">
+        <aside aria-label={c("donateBox")} className="panel flex flex-col gap-3.5 p-[18px] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:p-7">
+          <h1 className="text-[27px] lg:text-[36px]" lang={lang(title.fallback)}>{title.text}</h1>
           <div className="flex flex-col gap-2" data-testid="progress">
             <div>
-              <div className="text-[28px] font-bold lg:text-[32px]" data-testid="raised">{show(project.raised)}</div>
-              <div className="text-[15px] text-body">{c("raisedOf", { goal: show(project.goal) })}</div>
+              <div className="text-[31px] leading-tight font-bold tracking-tight lg:text-4xl" data-testid="raised">{show(project.raised)}</div>
+              <div className="text-sm text-muted">{c("raisedOf", { goal: show(project.goal) })}</div>
             </div>
             <Progress project={project} thick />
             <div className="flex justify-between text-sm text-body">
               <span>{c("gifts", { count: project.donors })}</span>
-              <span>{percent(project.raised, project.goal)} %</span>
+              <b className="text-ink">{percent(project.raised, project.goal)} %</b>
             </div>
           </div>
           {active ? (
             <>
               <DonateBox key={currency} slug={slug} currency={currency} />
-              <p className="text-[13px] text-muted">{c("noRegistration")}</p>
+              <p className="text-center text-[13px] text-muted">{c("noRegistration")}</p>
             </>
           ) : (
-            <p className="rounded-control bg-soft p-4">{c("closed")}</p>
+            <p className="rounded-control bg-success-soft p-4 font-bold text-success">✓ {c("closed")}</p>
           )}
           <div className="border-t border-line pt-4"><Share url={url} title={title.text} /></div>
           {currency === "EUR" && <p className="text-[13px] text-muted">{c("approx")}</p>}
         </aside>
-      </section>
-
-      <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_400px]">
-        <div className="flex min-w-0 flex-col gap-10">
+        <Photo src={project.cover} label={c("photo")} className="aspect-16/10 rounded-card lg:col-start-1 lg:row-start-1" />
+        <div className="flex min-w-0 flex-col gap-9 lg:col-start-1 lg:row-span-2 lg:row-start-2">
           {story.text && (
             <section className={card}>
               <h2 className="text-[26px]">{c("story")}</h2>
@@ -93,12 +91,12 @@ export default async function Campaign({ params }: Props) {
           {project.budget.length > 0 && (
             <section className={card}>
               <h2 className="text-[26px]">{c("budget")}</h2>
-              <dl className="rounded-card border border-line text-[15px] [&>div]:flex [&>div]:justify-between [&>div]:gap-4 [&>div]:px-4 [&>div]:py-3.5">
+              <dl className="overflow-hidden rounded-[10px] border border-line text-[15px] [&>div]:flex [&>div]:justify-between [&>div]:gap-4 [&>div]:px-4 [&>div]:py-3.5">
                 {project.budget.map((b, i) => {
                   const label = pickText(b.label, locale);
-                  return <div key={i} className="border-b border-line"><dt lang={lang(label.fallback)}>{label.text}</dt><dd className="font-semibold">{show(b.amount)}</dd></div>;
+                  return <div key={i} className="border-b border-line"><dt lang={lang(label.fallback)}>{label.text}</dt><dd className="font-bold">{show(b.amount)}</dd></div>;
                 })}
-                <div className="bg-soft font-semibold"><dt>{c("total")}</dt><dd>{show(project.goal)}</dd></div>
+                <div className="bg-soft font-bold"><dt>{c("total")}</dt><dd>{show(project.goal)}</dd></div>
               </dl>
             </section>
           )}
@@ -108,7 +106,7 @@ export default async function Campaign({ params }: Props) {
               {project.updates.map((u) => {
                 const [head, body] = [pickText(u.title, locale), pickText(u.body, locale)];
                 return (
-                  <article key={u.id} className="flex flex-col gap-1.5 border-b border-line pb-4">
+                  <article key={u.id} className="flex flex-col gap-1.5 border-l-4 border-accent pl-4">
                     <time dateTime={u.date} className="text-[13px] text-muted">{formatDate(u.date, locale)}</time>
                     <h3 className="text-[17px]" lang={lang(head.fallback)}>{head.text}</h3>
                     <p className="text-sm leading-normal whitespace-pre-line text-body" lang={lang(body.fallback)}>{body.text}</p>
@@ -137,7 +135,7 @@ export default async function Campaign({ params }: Props) {
           </section>
         </div>
         {project.recent.length > 0 && (
-          <aside aria-labelledby="darci" className="flex flex-col gap-3">
+          <aside aria-labelledby="darci" className="flex flex-col gap-3 border-t border-line pt-5 lg:col-start-2 lg:row-start-3">
             <h2 id="darci" className="text-xl">{c("recent")}</h2>
             <ul data-testid="recent">
               {project.recent.map((d, i) => (
@@ -152,8 +150,8 @@ export default async function Campaign({ params }: Props) {
       </div>
 
       {more.length > 0 && (
-        <section className="flex flex-col gap-5 border-t border-line pt-10">
-          <h2 className="text-[26px]">{c("more")}</h2>
+        <section className="mt-6 flex flex-col gap-6 border-t border-line pt-9">
+          <h2 className="text-[27px] sm:text-[38px]">{c("more")}</h2>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{more.map((p) => <ProjectCard key={p.id} project={p} />)}</div>
         </section>
       )}

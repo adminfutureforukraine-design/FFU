@@ -6,9 +6,9 @@ import { Link, routing, usePathname } from "@/i18n/routing";
 import type { Currency } from "@/lib/db/types";
 
 const NAMES = { cs: "Čeština", en: "English", uk: "Українська" };
-const item = "inline-flex min-h-8 min-w-9 items-center justify-center rounded border px-2.5";
-const on = "border-ink bg-ink text-white";
-const off = "border-field bg-white hover:bg-soft";
+const item = "inline-flex min-h-8 min-w-9 items-center justify-center rounded-md border px-2.5 font-bold transition-colors";
+const on = "border-line bg-white text-ink";
+const off = "border-transparent text-muted hover:bg-track";
 
 function saveCurrency(value: Currency) {
   document.cookie = `currency=${value}; path=/; max-age=31536000; samesite=lax`;

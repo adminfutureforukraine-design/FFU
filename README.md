@@ -23,7 +23,10 @@ Databáze běží v paměti. Po vypnutí serveru se vše vrátí na ukázková d
 | Co chceš změnit | Kde to je |
 | --- | --- |
 | Texty webu | `messages/cs.json`, `en.json`, `uk.json` |
-| Barvy, písmo, zaoblení | začátek `src/app/globals.css` |
+| Barvy, písmo, zaoblení | začátek `src/app/globals.css`, pro e-maily a náhledy pro sítě `src/lib/brand.ts` |
+| Logo a ikona | `public/logo.svg`, `public/logo-white.svg`, `src/app/icon.svg` |
+| IČO, adresa, e-mail, odkaz na statut | `src/lib/fund.ts` |
+| Ilustrační fotky ukázkových sbírek | `public/demo/` |
 | Hlavička, patička, karta sbírky, formulář | `src/components/` |
 | Stránky | `src/app/[locale]/` |
 | Administrace | `src/app/admin/`, `src/components/admin/` |
@@ -60,12 +63,16 @@ Kód je připravený, ale se skutečnými účty zatím nevyzkoušený.
 
 ## Co ještě chybí
 
-- vzhled od grafičky, logo a fotky
+- logo: v kódu je návrh z prototypu, fond má na starém webu vlastní. Buď ho nasadit, nebo nechat nové schválit
+- skutečné fotky aspoň 1600 px široké. Ty v `public/demo/` jsou vygenerované a ukazují se jen v testovací verzi
+- fotka a příběh zakladatele v části „Kdo za fondem stojí“
 - denní stahování kurzu ČNB a noční záloha databáze (potřebují Supabase)
 - převod obsahu a přesměrování adres ze starého webu
 - PDF potvrzení o daru (až fond řekne, jestli a v jaké podobě ho vydává)
 - galerie více fotek u sbírky
 - měření návštěvnosti a hlídání chyb
 - nasazení na Cloudflare
-- od fondu: zásady ochrany osobních údajů, statut, IČO, kontakty, odpovědi v častých otázkách
+- od fondu: zásady ochrany osobních údajů, výroční zprávy, odpovědi v častých otázkách
+- od fondu: potvrdit IČO, adresu a e-mail převzaté ze starého webu
+- stránka se statutem: odkaz zatím vede na starý web a po přepnutí domény by přestal fungovat
 - kontrola angličtiny a ukrajinštiny rodilým mluvčím

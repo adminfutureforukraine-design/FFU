@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Photo, ProjectCard } from "@/components/project";
 import { Link } from "@/i18n/routing";
 import { db } from "@/lib/db";
+import { isDemo } from "@/lib/env";
 import { alternates } from "@/lib/seo";
 import { getMoney } from "@/lib/visitor";
 
@@ -13,6 +14,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function Home() {
   const locale = await getLocale();
   const t = await getTranslations("home");
+  const nav = await getTranslations("nav");
+  const site = await getTranslations("site");
   const [projects, stats, { show }] = await Promise.all([db.projects(), db.stats(), getMoney(locale)]);
   const active = projects.filter((p) => p.status === "active").slice(0, 3);
   const done = projects.filter((p) => p.status === "completed").slice(0, 3);
@@ -23,33 +26,37 @@ export default async function Home() {
   ];
   return (
     <>
-      <section className="wrap grid items-center gap-10 py-10 md:grid-cols-2 md:gap-12 md:py-16">
+      <section className="wrap grid items-center gap-7 py-8 md:grid-cols-[1fr_1.08fr] md:gap-[52px] md:py-14">
         <div className="flex flex-col gap-5">
-          <h1 className="text-4xl sm:text-5xl">{t("title")}</h1>
-          <p className="text-lg leading-normal text-body">{t("lead")}</p>
-          <div className="flex flex-wrap gap-3">
-            <Link href="/sbirky" className="btn btn-primary">{t("choose")}</Link>
-            <a href="#vysledky" className="btn btn-outline">{t("done")}</a>
+          <p className="eyebrow">{site("kind")}</p>
+          <h1 className="text-[35px] sm:text-5xl md:text-4xl lg:text-5xl xl:text-[54px]">{t("title")}</h1>
+          <p className="max-w-[530px] leading-relaxed text-body sm:text-lg">{t("lead")}</p>
+          <div className="flex flex-wrap gap-2.5">
+            <Link href="/sbirky" className="btn btn-primary grow px-4 sm:grow-0 sm:px-6">{t("choose")}</Link>
+            <a href="#vysledky" className="btn btn-outline grow px-4 sm:grow-0 sm:px-6">{t("done")}</a>
           </div>
         </div>
-        <Photo src={null} label={t("photo")} className="aspect-4/3" />
+        <div className="relative isolate pr-2 pb-2 sm:pr-3 sm:pb-3">
+          <span aria-hidden="true" className="absolute right-0 bottom-0 -z-10 h-1/2 w-[45%] rounded-br-card bg-accent" />
+          <Photo src={isDemo ? "/demo/hero.webp" : null} label={t("photo")} className="aspect-3/2 rounded-card rounded-br-[4px] md:aspect-4/3" />
+        </div>
       </section>
 
-      <section aria-label={t("summary")} className="bg-soft">
-        <dl className="wrap grid gap-6 py-8 sm:grid-cols-3">
+      <section aria-label={t("summary")} className="bg-ink text-white">
+        <dl className="wrap grid grid-cols-[1.5fr_.75fr_1fr] py-5 sm:grid-cols-3 sm:py-7">
           {numbers.map(([value, label]) => (
-            <div key={label} className="flex flex-col-reverse">
-              <dt className="text-sm text-muted">{label}</dt>
-              <dd className="text-[28px] font-bold">{value}</dd>
+            <div key={label} className="flex flex-col-reverse justify-end border-white/20 px-2.5 not-first:border-l first:pl-0 sm:px-9">
+              <dt className="text-xs text-[#e2edf0] sm:text-sm">{label}</dt>
+              <dd className="text-xl font-bold tracking-tight whitespace-nowrap sm:text-[34px]">{value}</dd>
             </div>
           ))}
         </dl>
       </section>
 
-      <section className="wrap flex flex-col gap-8 py-14">
+      <section className="wrap flex flex-col gap-6 py-10 sm:gap-7 sm:py-16">
         <div className="flex flex-wrap items-baseline justify-between gap-4">
-          <h2 className="text-3xl">{t("active")}</h2>
-          <Link href="/sbirky" className="link">{t("all")}</Link>
+          <h2 className="text-[27px] sm:text-[38px]">{t("active")}</h2>
+          <Link href="/sbirky" className="link-strong">{t("all")}</Link>
         </div>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {active.map((p) => <ProjectCard key={p.id} project={p} />)}
@@ -58,19 +65,27 @@ export default async function Home() {
 
       {done.length > 0 && (
         <section id="vysledky" className="bg-soft">
-          <div className="wrap flex flex-col gap-8 py-14">
-            <h2 className="text-3xl">{t("results")}</h2>
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 [&>article]:bg-white">
+          <div className="wrap flex flex-col gap-6 py-10 sm:gap-7 sm:py-16">
+            <h2 className="text-[27px] sm:text-[38px]">{t("results")}</h2>
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {done.map((p) => <ProjectCard key={p.id} project={p} />)}
+              {done.length < 3 && (
+                <div className={`flex flex-col items-start justify-center gap-4 lg:px-9 ${done.length === 1 ? "lg:col-span-2" : ""}`}>
+                  <h3 className="text-2xl sm:text-3xl">{t("impactTitle")}</h3>
+                  <p className="max-w-prose text-body">{t("impactText")}</p>
+                  <Link href={{ pathname: "/sbirky", query: { stav: "dokoncene" } }} className="btn btn-outline">{t("impactCta")}</Link>
+                </div>
+              )}
             </div>
           </div>
         </section>
       )}
 
-      <section id="o-fondu" className="wrap grid items-center gap-10 py-14 md:grid-cols-[minmax(0,380px)_1fr] md:gap-12">
-        <Photo src={null} label={t("founderPhoto")} className="aspect-square" />
+      <section id="o-fondu" className="wrap grid items-center gap-6 py-10 sm:py-16 md:grid-cols-[.8fr_1fr] md:gap-14">
+        <Photo src={null} label={t("founderPhoto")} className="aspect-3/2 rounded-card" />
         <div className="flex flex-col gap-4">
-          <h2 className="text-3xl">{t("aboutTitle")}</h2>
+          <p className="eyebrow">{nav("about")}</p>
+          <h2 className="text-[27px] sm:text-[38px]">{t("aboutTitle")}</h2>
           <p className="max-w-prose leading-relaxed text-body">{t("aboutText")}</p>
           <p className="text-sm text-muted">{t("aboutLegal")}</p>
         </div>

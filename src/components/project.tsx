@@ -4,20 +4,20 @@ import type { ProjectCard as Project } from "@/lib/db/types";
 import { percent, pickText } from "@/lib/money";
 import { getMoney } from "@/lib/visitor";
 
-export async function Progress({ project, thick }: { project: Pick<Project, "raised" | "goal">; thick?: boolean }) {
+export async function Progress({ project, thick }: { project: Pick<Project, "raised" | "goal" | "status">; thick?: boolean }) {
   const t = await getTranslations("campaign");
   const p = percent(project.raised, project.goal);
   return (
     <div role="progressbar" aria-label={t("progress", { percent: p })} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(p, 100)}
-      className={`${thick ? "h-3.5" : "h-2.5"} overflow-hidden rounded-full bg-line`}>
-      <div className="h-full rounded-full bg-accent" style={{ width: `${Math.min(p, 100)}%` }} />
+      className={`${thick ? "h-3" : "h-[9px]"} overflow-hidden rounded-full bg-track`}>
+      <div className={`h-full rounded-full ${project.status === "completed" ? "bg-success" : "bg-blue"}`} style={{ width: `${Math.min(p, 100)}%` }} />
     </div>
   );
 }
 
 export function Photo({ src, label, className = "" }: { src: string | null; label: string; className?: string }) {
   if (src) return <img src={src} alt="" className={`w-full object-cover ${className}`} />;
-  return <div className={`flex w-full items-center justify-center bg-photo text-[13px] text-muted ${className}`}>{label}</div>;
+  return <div className={`flex w-full items-center justify-center bg-photo text-[13px] text-body ${className}`}>{label}</div>;
 }
 
 export async function ProjectCard({ project, heading: H = "h3" }: { project: Project; heading?: "h2" | "h3" }) {
@@ -29,19 +29,19 @@ export async function ProjectCard({ project, heading: H = "h3" }: { project: Pro
   const done = project.status === "completed";
   const href = { pathname: "/sbirky/[slug]", params: { slug: project.slug } } as const;
   return (
-    <article className="relative flex flex-col overflow-hidden rounded-card border border-line" data-testid="card">
-      <Photo src={project.cover} label={t("photo")} className="aspect-3/2" />
-      {done && <span className="absolute top-3 left-3 rounded bg-ink px-2.5 py-1 text-xs font-semibold text-white">{t("fulfilled")}</span>}
+    <article className="group relative flex flex-col overflow-hidden rounded-card border border-line bg-white transition-[box-shadow,border-color] hover:border-field hover:shadow-panel" data-testid="card">
+      <Photo src={project.cover} label={t("photo")} className="aspect-3/2 object-[50%_10%]" />
+      {done && <span className="absolute top-3 left-3 rounded-md bg-white px-2.5 py-1 text-[13px] font-bold text-success">✓ {t("fulfilled")}</span>}
       <div className="flex flex-1 flex-col gap-3 p-5">
         <H className="text-xl" lang={title.fallback ? "cs" : undefined}>{title.text}</H>
-        <p className="text-sm leading-normal text-body" lang={summary.fallback ? "cs" : undefined}>{summary.text}</p>
+        <p className="text-[15px] leading-normal text-body" lang={summary.fallback ? "cs" : undefined}>{summary.text}</p>
         <div className="mt-auto flex flex-col gap-3 pt-1">
           <Progress project={project} />
-          <div className="flex justify-between gap-3 text-sm">
+          <div className="flex flex-wrap justify-between gap-x-3 text-[13px]">
             <strong>{t("of", { raised: show(project.raised), goal: show(project.goal) })}</strong>
             <span className="shrink-0 text-muted">{t("gifts", { count: project.donors })}</span>
           </div>
-          <Link href={href} className="btn btn-outline min-h-11" aria-label={`${done ? t("seeResult") : (await getTranslations("nav"))("donate")}: ${title.text}`}>
+          <Link href={href} className={`btn ${done ? "btn-outline" : "btn-primary"}`} aria-label={`${done ? t("seeResult") : (await getTranslations("nav"))("donate")}: ${title.text}`}>
             {done ? t("seeResult") : (await getTranslations("nav"))("donate")}
           </Link>
         </div>

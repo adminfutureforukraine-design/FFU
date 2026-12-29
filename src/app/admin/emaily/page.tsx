@@ -18,7 +18,7 @@ export default async function TestEmails() {
             <p>Komu: {m.to}</p>
             <h2 className="text-base">{m.subject}</h2>
           </div>
-          <iframe sandbox="" srcDoc={m.html} title={`E-mail: ${m.subject}`} className="h-80 w-full" />
+          <iframe sandbox="" srcDoc={m.html} title={`E-mail: ${m.subject}`} className="h-[440px] w-full" />
         </article>
       ))}
     </AdminShell>

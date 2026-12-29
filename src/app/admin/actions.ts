@@ -44,7 +44,7 @@ export async function saveProject(input: ProjectInput): Promise<{ error: string 
   if (!p.title.cs) return { error: "Vyplňte český název." };
   const slug = slugify(p.slug || p.title.cs);
   if (!slug) return { error: "Vyplňte adresu stránky, z názvu ji nejde vytvořit." };
-  if (p.cover && !/^(https:\/\/|data:image\/jpeg;base64,)/.test(p.cover)) return { error: "Fotku nahrajte znovu." };
+  if (p.cover && !/^(https:\/\/|data:image\/jpeg;base64,)/.test(p.cover) && !(isDemo && p.cover.startsWith("/demo/"))) return { error: "Fotku nahrajte znovu." };
   try {
     return await db.saveProject({
       ...p,

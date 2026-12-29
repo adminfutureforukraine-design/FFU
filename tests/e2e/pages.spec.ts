@@ -67,3 +67,31 @@ test("náhled pro sociální sítě, sitemap a robots", async ({ request }) => {
   expect(await (await request.get("/sitemap.xml")).text()).toContain("/en/campaigns/rehabilitace-deti");
   expect(await (await request.get("/robots.txt")).text()).toContain("Disallow: /");
 });
+
+test("na mobilu se menu otevře tlačítkem a po výběru zavře", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "Na počítači je menu vidět pořád.");
+  await page.goto("/uk");
+  const menu = page.getByRole("navigation", { name: "Головне меню" });
+  await expect(menu).toBeHidden();
+  await page.getByRole("button", { name: "Меню" }).click();
+  await menu.getByRole("link", { name: "Збори" }).click();
+  await expect(page).toHaveURL("/uk/zbory");
+  await expect(menu).toBeHidden();
+});
+
+test("detail nabízí i převod s QR kódem a patička statut a kontakt", async ({ page }) => {
+  await page.goto("/cs/sbirky/rehabilitace-deti");
+  await page.getByText("Můžu přispět převodem na účet?").click();
+  await expect(page.getByRole("img", { name: "QR kód pro platbu převodem" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Statut" })).toBeVisible();
+  await expect(page.getByRole("contentinfo")).toContainText("17764343");
+});
+
+test("každý jazyk má vlastní náhled webu pro sítě", async ({ request }) => {
+  for (const locale of ["cs", "en", "uk"]) {
+    const html = await (await request.get(`/${locale}`)).text();
+    const og = html.match(/property="og:image" content="([^"]+)"/)?.[1].replace(/&amp;/g, "&");
+    expect(og).toContain(`/${locale}/`);
+    expect((await request.get(og!)).headers()["content-type"]).toBe("image/png");
+  }
+});

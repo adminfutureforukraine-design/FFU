@@ -54,6 +54,7 @@ test("chyba ve formuláři nesmaže, co dárce vyplnil", async ({ page }) => {
   await page.getByLabel("E-mail").fill("eva");
   await page.getByRole("button", { name: "Pokračovat k platbě" }).click();
   await expect(page.getByText(/Zadejte e-mail ve tvaru/)).toBeVisible();
+  await expect(page.getByLabel("E-mail")).toBeFocused();
 });
 
 test("zrušená platba nic nepřičte", async ({ page }) => {

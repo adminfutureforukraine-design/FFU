@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { DonateForm } from "@/components/donate-form";
+import { Steps } from "@/components/steps";
 import { db } from "@/lib/db";
 import { isDemo } from "@/lib/env";
 import { pickText } from "@/lib/money";
@@ -23,10 +24,10 @@ export default async function Donate({ searchParams }: { searchParams: Promise<{
   const slug = campaigns.find((c) => c.slug === sbirka)?.slug ?? campaigns[0]?.slug;
   const amount = castka === "jina" || /^\d{1,6}$/.test(castka ?? "") ? castka : undefined;
   return (
-    <div className="mx-auto flex w-full max-w-[680px] flex-col gap-6 px-4 py-10 sm:pb-20">
-      <div>
-        <p className="mb-2 text-sm text-muted">{t("step", { n: 1 })}</p>
-        <h1 className="text-3xl">{t("title")}</h1>
+    <div className="mx-auto flex w-full max-w-[806px] flex-col gap-6 px-[18px] py-8 sm:pt-11 sm:pb-20">
+      <div className="flex flex-col gap-3">
+        <Steps n={1} />
+        <h1 className="text-[32px] sm:text-5xl">{t("title")}</h1>
       </div>
       {slug ? <DonateForm key={currency} currency={currency} campaigns={campaigns} slug={slug} amount={amount} demo={isDemo} /> : <p>{t("none")}</p>}
     </div>

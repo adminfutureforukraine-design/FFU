@@ -1,5 +1,5 @@
 import "../globals.css";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -10,6 +10,7 @@ import { isLive, siteUrl } from "@/lib/env";
 import { getMoney } from "@/lib/visitor";
 
 export const dynamic = "force-dynamic";
+export const viewport: Viewport = { themeColor: "#123955" };
 
 type Props = { children: React.ReactNode; params: Promise<{ locale: string }> };
 

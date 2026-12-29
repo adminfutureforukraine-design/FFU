@@ -2,32 +2,30 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/routing";
 import type { Currency } from "@/lib/db/types";
 import { isDemo } from "@/lib/env";
+import { Menu } from "./menu";
 import { Switchers } from "./switchers";
 
 export async function Header({ currency }: { currency: Currency }) {
   const t = await getTranslations();
   return (
     <header className="border-b border-line">
-      <a href="#obsah" className="sr-only focus:not-sr-only focus:absolute focus:bg-white focus:p-3">
+      <a href="#obsah" className="sr-only focus:not-sr-only focus:absolute focus:z-20 focus:bg-white focus:p-3">
         {t("nav.skip")}
       </a>
-      {isDemo && <p className="bg-test px-4 py-2 text-center text-sm font-medium">{t("site.testBanner")}</p>}
+      {isDemo && <p className="bg-test px-4 py-1.5 text-center text-xs font-bold text-[#5a4520]">{t("site.testBanner")}</p>}
       <div className="bg-soft">
-        <div className="wrap flex flex-wrap items-center justify-end gap-x-6 gap-y-1 py-1.5 text-[13px]">
+        <div className="wrap flex flex-wrap items-center justify-end gap-x-4 gap-y-1 py-1.5 text-[13px]">
           <Switchers currency={currency} />
         </div>
       </div>
-      <div className="wrap flex flex-wrap items-center gap-x-8 gap-y-3 py-4">
-        <Link href="/" className="text-lg font-bold tracking-tight">
-          {t("site.name")}
-        </Link>
-        <nav aria-label={t("nav.main")} className="order-last flex w-full flex-wrap gap-x-5 text-[15px] sm:order-none sm:w-auto sm:flex-1 sm:gap-x-6 [&>a]:py-2">
-          <Link href="/sbirky" className="font-semibold">{t("nav.campaigns")}</Link>
-          <Link href={{ pathname: "/", hash: "vysledky" }}>{t("nav.results")}</Link>
-          <Link href={{ pathname: "/", hash: "o-fondu" }}>{t("nav.about")}</Link>
-          <a href="#kontakt">{t("nav.contact")}</a>
-        </nav>
-        <Link href="/prispet" className="btn btn-primary ml-auto min-h-11 px-6">{t("nav.donate")}</Link>
+      <div className="relative">
+        <div className="wrap flex min-h-[68px] items-center gap-3 md:min-h-[82px] md:gap-8">
+          <Link href="/" className="mr-auto shrink-0 md:mr-0">
+            <img src="/logo.svg" alt="Future for Ukraine" width={173} height={58} className="h-[47px] w-auto md:h-[55px]" />
+          </Link>
+          <Menu />
+          <Link href="/prispet" className="btn btn-primary min-h-11 px-4 text-sm md:ml-auto md:min-h-12 md:min-w-[120px] md:text-base">{t("nav.donate")}</Link>
+        </div>
       </div>
     </header>
   );

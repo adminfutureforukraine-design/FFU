@@ -1,6 +1,7 @@
 import "server-only";
 import { createTranslator } from "next-intl";
 import { getPathname } from "@/i18n/routing";
+import { BRAND } from "./brand";
 import type { PaidDonation } from "./db/types";
 import { isDemo, requireEnv, siteUrl } from "./env";
 import { formatMoney, pickText } from "./money";
@@ -31,9 +32,9 @@ export async function donationEmail(d: PaidDonation): Promise<Email> {
     to: d.email,
     subject: t("subject", { title }),
     text: [...lines, `${t("progress")} ${link}`, ref, t("sign")].join("\n\n"),
-    html: `<!doctype html><html lang="${d.locale}"><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:#1a1a1a"><div style="max-width:560px;margin:0 auto">${lines
+    html: `<!doctype html><html lang="${d.locale}"><body style="margin:0;padding:24px;font:16px/1.6 Arial,sans-serif;color:${BRAND.body};background:${BRAND.soft}"><div style="max-width:560px;margin:0 auto;background:#fff"><div style="background:${BRAND.ink};border-bottom:6px solid ${BRAND.accent};padding:28px;color:#fff"><div style="font-size:15px;font-weight:bold">Future for Ukraine</div><div style="margin-top:10px;font-size:28px;line-height:1.2;font-weight:bold">${esc(t("heading"))}</div></div><div style="padding:28px">${lines
       .map((l) => p(esc(l)))
-      .join("")}${p(`${esc(t("progress"))}<br><a href="${esc(link)}" style="color:#1a1a1a">${esc(title)}</a>`)}<p style="margin:0;font-size:14px;color:#595959">${esc(ref)}<br>${esc(t("sign"))}</p></div></body></html>`,
+      .join("")}${p(`${esc(t("progress"))}<br><a href="${esc(link)}" style="color:${BRAND.blue};font-weight:bold">${esc(title)}</a>`)}<p style="margin:0;font-size:14px;color:${BRAND.muted}">${esc(ref)}<br>${esc(t("sign"))}</p></div></div></body></html>`,
   };
 }
 
