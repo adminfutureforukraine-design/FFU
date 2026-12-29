@@ -69,12 +69,29 @@ async function toCzk(amount: number, currency: string) {
   return Math.round(amount * rate.eurCzk);
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export async function handleStripeEvent(event: Stripe.Event, stripe: Pick<Stripe, "paymentIntents">) {
+  // Testovací události se na ostrém webu nepřipisují a naopak.
+  if (typeof event.livemode === "boolean" && event.livemode !== isLive) return;
   switch (event.type) {
     case "checkout.session.completed":
     case "checkout.session.async_payment_succeeded": {
       const s = event.data.object;
       if (s.payment_status !== "paid" || !s.client_reference_id || !s.payment_intent) return;
+      if (!UUID.test(s.client_reference_id)) return;
+      // Zaplatit se musí přesně to, co dárce zadal. Jinak (jiná platba na stejném účtu Stripe,
+      // pozměněná relace) se dar nepřipíše a zůstane k ručnímu prověření.
+      const donation = await db.donation(s.client_reference_id);
+      if (
+        !donation ||
+        donation.provider !== "stripe" ||
+        s.amount_total !== donation.amount ||
+        s.currency?.toLowerCase() !== donation.currency.toLowerCase()
+      ) {
+        console.error(`Platba ${s.id} neodpovídá daru ${s.client_reference_id}, nepřipsána.`);
+        return;
+      }
       const ref = typeof s.payment_intent === "string" ? s.payment_intent : s.payment_intent.id;
       const intent = await stripe.paymentIntents.retrieve(ref, { expand: ["latest_charge.balance_transaction"] });
       const charge = intent.latest_charge;

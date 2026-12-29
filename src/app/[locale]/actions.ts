@@ -9,12 +9,13 @@ import { db } from "@/lib/db";
 import { isDemo } from "@/lib/env";
 import { parseAmount, pickText } from "@/lib/money";
 import { completeDonation, createCheckout } from "@/lib/payments";
+import { clientIp } from "@/lib/client-ip";
 import { allow } from "@/lib/rate-limit";
 
 export type DonateState = { error?: "amount" | "email" | "receipt" | "tooMany" | "payment" | "campaign" };
 
 const Form = z.object({
-  slug: z.string().max(100),
+  slug: z.string().max(100).regex(/^[a-z0-9-]*$/),
   locale: z.enum(routing.locales),
   currency: z.enum(["CZK", "EUR"]),
   preset: z.string().max(20).default(""),
@@ -39,9 +40,11 @@ export async function startDonation(_: DonateState, data: FormData): Promise<Don
   if (!z.email().safeParse(f.email).success) return { error: "email" };
   if (f.receipt && (!f.receiptName || !f.receiptAddress)) return { error: "receipt" };
 
-  const h = await headers();
-  const ip = h.get("cf-connecting-ip") ?? h.get("x-forwarded-for")?.split(",")[0] ?? "local";
-  if (!allow(`donate:${ip}`)) return { error: "tooMany" };
+  // Brání zahlcení databáze a Stripe nezaplacenými dary: limit na adresu i na e-mail.
+  const ip = clientIp(await headers());
+  if (!allow(`donate:${ip}`, 10, 60_000) || !allow(`donate-mail:${f.email.toLowerCase()}`, 10, 10 * 60_000)) {
+    return { error: "tooMany" };
+  }
 
   let url: string;
   try {

@@ -1,9 +1,12 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAdmin, supabaseAuth } from "@/lib/admin";
 import { validIban } from "@/lib/bank";
+import { clientIp } from "@/lib/client-ip";
+import { allow } from "@/lib/rate-limit";
 import { db } from "@/lib/db";
 import type { Settings as SettingsData } from "@/lib/db/types";
 import { isDemo, requireEnv } from "@/lib/env";
@@ -38,9 +41,16 @@ const FIELD: Record<string, string> = {
   openingCzk: "Vybráno mimo web", openingDonors: "Počet darů mimo web", cover: "Fotka", variableSymbol: "Variabilní symbol",
 };
 
-/** Fotka smí být jen z našeho úložiště, v testovací verzi i ukázková nebo vložená přímo. */
-const okImage = (url: string) =>
-  !url || /^(https:\/\/|data:image\/jpeg;base64,)/.test(url) || (isDemo && url.startsWith("/demo/"));
+/**
+ * Fotka smí být jen z našeho úložiště (bucket covers), v testovací verzi i ukázková nebo vložená přímo.
+ * Cizí adresy by šly použít ke sledování návštěvníků nebo k podvržení obsahu.
+ */
+const okImage = (url: string) => {
+  if (!url) return true;
+  if (isDemo) return url.startsWith("/demo/") || /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(url);
+  const base = `${requireEnv("SUPABASE_URL").replace(/\/$/, "")}/storage/v1/object/public/covers/`;
+  return url.startsWith(base) && /^[0-9a-f-]{36}\.jpg$/.test(url.slice(base.length));
+};
 
 export async function saveProject(input: ProjectInput): Promise<{ error: string } | { id: string }> {
   await requireAdmin();
@@ -196,13 +206,29 @@ export async function deleteAchievement(id: string) {
   redirect("/admin/uspechy");
 }
 
+const Credentials = z.object({ email: z.email().max(200), password: z.string().min(1).max(200) });
+const WRONG = "E-mail nebo heslo nesedí.";
+
 export async function signIn(_: { error?: string }, data: FormData): Promise<{ error?: string }> {
   if (isDemo) redirect("/admin");
-  const { error } = await (await supabaseAuth()).auth.signInWithPassword({
-    email: String(data.get("email")),
-    password: String(data.get("password")),
-  });
-  if (error) return { error: "E-mail nebo heslo nesedí." };
+  const parsed = Credentials.safeParse({ email: String(data.get("email") ?? "").trim().toLowerCase(), password: data.get("password") });
+  if (!parsed.success) return { error: WRONG };
+  const { email, password } = parsed.data;
+
+  // Proti zkoušení hesel: 5 pokusů za 15 minut z jedné adresy a 10 na jeden účet.
+  const ip = clientIp(await headers());
+  if (!allow(`login:${ip}`, 5, 15 * 60_000) || !allow(`login-mail:${email}`, 10, 15 * 60_000)) {
+    return { error: "Příliš mnoho pokusů o přihlášení. Zkuste to za 15 minut." };
+  }
+
+  const auth = await supabaseAuth();
+  const { data: session, error } = await auth.auth.signInWithPassword({ email, password });
+  if (error || !session.user) return { error: WRONG };
+  // Účet, který není správce, se hned odhlásí a dostane stejnou odpověď jako špatné heslo.
+  if (!(await db.isAdmin(session.user.id))) {
+    await auth.auth.signOut();
+    return { error: WRONG };
+  }
   redirect("/admin");
 }
 
