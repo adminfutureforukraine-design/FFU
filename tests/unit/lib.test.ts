@@ -41,6 +41,9 @@ it("QR Platba má tvar podle normy", () => {
   expect(spayd({ iban: "CZ65 0800 0000 1920 0014 5399", vs: "1003", message: "Odminování*" })).toBe(
     "SPD*1.0*ACC:CZ6508000000192000145399*CC:CZK*X-VS:1003*MSG:Odminovani ",
   );
+  expect(spayd({ iban: "CZ6508000000192000145399", message: "Dar", amount: 50050 })).toBe(
+    "SPD*1.0*ACC:CZ6508000000192000145399*AM:500.50*CC:CZK*MSG:Dar",
+  );
   expect(() => spayd({ iban: "123", message: "" })).toThrow();
 });
 
