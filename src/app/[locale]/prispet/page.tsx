@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
+import { hasBank } from "@/lib/bank";
 import { DonateForm } from "@/components/donate-form";
 import { Steps } from "@/components/steps";
 import { db } from "@/lib/db";
@@ -29,7 +30,7 @@ export default async function Donate({ searchParams }: { searchParams: Promise<{
         <Steps n={1} />
         <h1 className="text-[32px] sm:text-5xl">{t("title")}</h1>
       </div>
-      {slug ? <DonateForm key={currency} currency={currency} campaigns={campaigns} slug={slug} amount={amount} demo={isDemo} /> : <p>{t("none")}</p>}
+      {slug ? <DonateForm key={currency} currency={currency} campaigns={campaigns} slug={slug} amount={amount} demo={isDemo} bank={currency === "CZK" && (await hasBank())} /> : <p>{t("none")}</p>}
     </div>
   );
 }

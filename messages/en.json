@@ -121,9 +121,21 @@
     "privacy": "Privacy policy",
     "submit": "Continue to payment",
     "sending": "Preparing payment…",
-    "stripeNote": "Stripe processes card payments. We never see your card details.",
+    "stripeNote": "Stripe processes card, Google Pay and Apple Pay payments. We never see your card details.",
     "testNote": "Next is a test payment page. No money will be taken.",
-    "none": "No campaign is open right now."
+    "none": "No campaign is open right now.",
+    "method": "Payment method",
+    "card": "Card, Google Pay or Apple Pay",
+    "qr": "QR bank transfer",
+    "qrHint": "Czech koruna only, from a Czech banking app.",
+    "showQr": "Show QR code",
+    "qrTitle": "Pay in your banking app",
+    "qrText": "Scan the QR code in your banking app. The amount, account and variable symbol fill in automatically.",
+    "qrMobile": "On your phone? Save the QR code and upload it from your gallery in the banking app.",
+    "qrSave": "Save QR code",
+    "qrAmount": "Amount",
+    "qrNote": "Your gift is added to the total once the fund matches it with the bank statement. A donation receipt is available on request.",
+    "qrBack": "Change the amount or payment method"
   },
   "errors": {
     "amount": "Enter an amount from {min} to {max}.",

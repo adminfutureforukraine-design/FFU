@@ -121,9 +121,21 @@
     "privacy": "Ochrana osobních údajů",
     "submit": "Pokračovat k platbě",
     "sending": "Připravuji platbu…",
-    "stripeNote": "Platbu kartou zpracuje Stripe. Údaje o kartě se k nám nedostanou.",
+    "stripeNote": "Platbu kartou, Google Pay nebo Apple Pay zpracuje Stripe. Údaje o kartě se k nám nedostanou.",
     "testNote": "Pokračujete na zkušební platební stránku. Žádné peníze se nestrhnou.",
-    "none": "Teď není otevřená žádná sbírka."
+    "none": "Teď není otevřená žádná sbírka.",
+    "method": "Způsob platby",
+    "card": "Kartou, Google Pay nebo Apple Pay",
+    "qr": "QR platba z banky",
+    "qrHint": "Jen v korunách, z české bankovní aplikace.",
+    "showQr": "Zobrazit QR kód",
+    "qrTitle": "Zaplaťte v bankovní aplikaci",
+    "qrText": "Naskenujte QR kód v bankovní aplikaci. Částka, účet i variabilní symbol se vyplní samy.",
+    "qrMobile": "Jste na mobilu? Uložte si QR kód a v bankovní aplikaci ho nahrajte z galerie.",
+    "qrSave": "Uložit QR kód",
+    "qrAmount": "Částka",
+    "qrNote": "Dar se do vybrané částky přičte, až ho fond spáruje s výpisem z účtu. Potvrzení o daru vám pošle na požádání.",
+    "qrBack": "Změnit částku nebo způsob platby"
   },
   "errors": {
     "amount": "Zadejte částku od {min} do {max}.",

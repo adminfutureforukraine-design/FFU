@@ -13,11 +13,14 @@ type Props = {
   slug: string;
   amount: string | undefined;
   demo: boolean;
+  /** Nabídnout QR platbu z banky (jen v korunách a s nastaveným účtem). */
+  bank: boolean;
 };
 
-export function DonateForm({ currency, campaigns, slug, amount, demo }: Props) {
+export function DonateForm({ currency, campaigns, slug, amount, demo, bank }: Props) {
   const t = useTranslations("donate");
   const e = useTranslations("errors");
+  const b = useTranslations("bank");
   const locale = useLocale();
   const presets = PRESETS[currency];
   const wantsCustom = amount === "jina" || (amount !== undefined && !presets.includes(Number(amount)));
@@ -26,10 +29,16 @@ export function DonateForm({ currency, campaigns, slug, amount, demo }: Props) {
   const [receipt, setReceipt] = useState(false);
   const [state, action, pending] = useActionState<DonateState, FormData>(startDonation, {});
   const formRef = useRef<HTMLFormElement>(null);
+  const qrRef = useRef<HTMLHeadingElement>(null);
+  const [method, setMethod] = useState<"card" | "qr">("card");
+  // QR kód se ukáže po odeslání. „Zpět“ si zapamatuje, který výsledek dárce zavřel.
+  const [closed, setClosed] = useState<DonateState | null>(null);
+  const qr = method === "qr" && state.bank && closed !== state ? state.bank : null;
   const money = (n: number) => formatMoney(n * 100, currency, locale);
 
   useEffect(() => {
     if (state.error) formRef.current?.querySelector<HTMLElement>("[aria-invalid], #chyba")?.focus();
+    if (state.bank) qrRef.current?.focus();
   }, [state]);
 
   /** Hláška stojí přímo pod polem, kterého se týká. Ostatní chyby (platba, limit) jsou nad tlačítkem. */
@@ -40,6 +49,28 @@ export function DonateForm({ currency, campaigns, slug, amount, demo }: Props) {
     </p>
   );
   const describe = (field: DonateState["error"]) => (state.error === field ? { "aria-invalid": true, "aria-describedby": "chyba" } : {});
+
+  if (qr) {
+    const total = formatMoney(qr.amount ?? 0, "CZK", locale);
+    return (
+      <section aria-labelledby="qr-nadpis" className="panel flex flex-col gap-5 p-[18px] sm:p-[30px]" data-testid="qr-platba">
+        <h2 id="qr-nadpis" ref={qrRef} tabIndex={-1} className="text-[24px] outline-none">{t("qrTitle")}</h2>
+        <div className="flex flex-wrap items-start gap-6">
+          <img src={qr.qr} alt={b("qr")} width={220} height={220} className="rounded-control border border-line" />
+          <div className="flex max-w-sm flex-col gap-2 text-[15px]">
+            <p>{qr.test ? b("test") : t("qrText")}</p>
+            <p>{t("qrAmount")}: <strong>{total}</strong></p>
+            <p>{b("account")}: <strong>{qr.account}</strong></p>
+            {qr.vs && <p>{b("vs")}: <strong>{qr.vs}</strong></p>}
+            <p className="text-sm text-muted sm:hidden">{t("qrMobile")}</p>
+            <a href={qr.qr} download="qr-platba.png" className="btn btn-outline mt-1 self-start sm:hidden">{t("qrSave")}</a>
+          </div>
+        </div>
+        <p className="text-[13px] text-muted">{t("qrNote")}</p>
+        <button type="button" className="link self-start" onClick={() => setClosed(state)}>{t("qrBack")}</button>
+      </section>
+    );
+  }
 
   return (
     <form
@@ -89,6 +120,22 @@ export function DonateForm({ currency, campaigns, slug, amount, demo }: Props) {
         {state.error === "amount" && message}
       </fieldset>
 
+      {bank && (
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-2.5 text-[15px] font-bold">{t("method")}</legend>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {(["card", "qr"] as const).map((m) => (
+              <label key={m} className="amount">
+                <input type="radio" name="method" value={m} className="sr-only" checked={method === m} onChange={() => setMethod(m)} />
+                {t(m)}
+              </label>
+            ))}
+          </div>
+          {method === "qr" && <span className="text-[13px] text-muted">{t("qrHint")}</span>}
+        </fieldset>
+      )}
+
+      {method === "card" && (<>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <label htmlFor="jmeno" className="text-sm font-bold">{t("name")} <span className="font-normal text-muted">({t("optional")})</span></label>
@@ -118,13 +165,16 @@ export function DonateForm({ currency, campaigns, slug, amount, demo }: Props) {
         )}
         <label className="check"><input type="checkbox" name="consent" /><Tick /> <span>{t("consent")}</span></label>
       </div>
+      </>)}
 
       {!inField && message}
 
-      <button type="submit" disabled={pending} className="btn btn-primary min-h-14 text-[17px]">{pending ? t("sending") : t("submit")}</button>
-      <p className="text-[13px] text-muted">
-        {demo ? t("testNote") : t("stripeNote")} <Link href="/ochrana-udaju" className="link">{t("privacy")}</Link>
-      </p>
+      <button type="submit" disabled={pending} className="btn btn-primary min-h-14 text-[17px]">{pending ? t("sending") : t(method === "qr" ? "showQr" : "submit")}</button>
+      {method === "card" && (
+        <p className="text-[13px] text-muted">
+          {demo ? t("testNote") : t("stripeNote")} <Link href="/ochrana-udaju" className="link">{t("privacy")}</Link>
+        </p>
+      )}
     </form>
   );
 }

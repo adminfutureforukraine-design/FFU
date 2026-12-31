@@ -67,3 +67,26 @@ test("zrušená platba nic nepřičte", async ({ page }) => {
   await expect(page).toHaveURL(/sbirky\/odminovani/);
   expect(await number(page)).toBe(before);
 });
+
+test("QR platba ukáže kód s vybranou částkou a nic nepřičte", async ({ page }) => {
+  await page.goto("/cs/sbirky/odminovani");
+  const before = await number(page);
+  await page.goto("/cs/prispet?sbirka=odminovani&castka=500");
+  await page.getByText("QR platba z banky").click();
+  await expect(page.getByLabel("E-mail")).toBeHidden();
+  await page.getByRole("button", { name: "Zobrazit QR kód" }).click();
+  const qr = page.getByTestId("qr-platba");
+  await expect(qr.getByRole("heading", { name: "Zaplaťte v bankovní aplikaci" })).toBeFocused();
+  await expect(qr.getByRole("img", { name: "QR kód pro platbu převodem" })).toBeVisible();
+  await expect(qr).toContainText("500 Kč");
+
+  await qr.getByRole("button", { name: "Změnit částku nebo způsob platby" }).click();
+  await expect(page.getByRole("button", { name: "Zobrazit QR kód" })).toBeVisible();
+  await page.goto("/cs/sbirky/odminovani");
+  expect(await number(page)).toBe(before);
+});
+
+test("v eurech se QR platba nenabízí", async ({ page }) => {
+  await page.goto("/uk/pidtrymaty?sbirka=odminovani");
+  await expect(page.getByText("QR-оплата з банку")).toHaveCount(0);
+});

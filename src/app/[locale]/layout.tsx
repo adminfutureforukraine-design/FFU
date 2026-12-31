@@ -32,11 +32,11 @@ export default async function LocaleLayout({ children, params }: Props) {
   if (!hasLocale(routing.locales, locale)) notFound();
   const { currency } = await getMoney(locale);
   // Do prohlížeče jdou jen texty, které potřebují klientské komponenty.
-  const { nav, campaign, donate, errors, share, error, shop } = await getMessages();
+  const { nav, campaign, donate, errors, share, error, shop, bank } = await getMessages();
   return (
     <html lang={locale}>
       <body className="flex min-h-dvh flex-col">
-        <NextIntlClientProvider messages={{ nav, campaign, donate, errors, share, error, shop }}>
+        <NextIntlClientProvider messages={{ nav, campaign, donate, errors, share, error, shop, bank }}>
           <Header currency={currency} />
           <main id="obsah" className="flex-1">{children}</main>
           <Footer />

@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getPathname, routing } from "@/i18n/routing";
+import { bankTransfer, type BankTransfer } from "@/lib/bank";
 import { db } from "@/lib/db";
 import { isDemo } from "@/lib/env";
 import { parseAmount, pickText } from "@/lib/money";
@@ -12,12 +13,13 @@ import { completeDonation, completeOrder, createCheckout, createOrderCheckout } 
 import { clientIp } from "@/lib/client-ip";
 import { allow } from "@/lib/rate-limit";
 
-export type DonateState = { error?: "amount" | "email" | "receipt" | "tooMany" | "payment" | "campaign" };
+export type DonateState = { error?: "amount" | "email" | "receipt" | "tooMany" | "payment" | "campaign"; bank?: BankTransfer };
 
 const Form = z.object({
   slug: z.string().max(100).regex(/^[a-z0-9-]*$/),
   locale: z.enum(routing.locales),
   currency: z.enum(["CZK", "EUR"]),
+  method: z.enum(["card", "qr"]).default("card"),
   preset: z.string().max(20).default(""),
   custom: z.string().max(20).default(""),
   name: z.string().trim().max(100).default(""),
@@ -30,6 +32,21 @@ const Form = z.object({
   receiptId: z.string().trim().max(30).default(""),
 });
 
+/** QR platba s vybranou částkou. Nic neukládá: převod se k daru přiřadí až podle výpisu z účtu. */
+async function bankQr(slug: string, currency: string, amount: number): Promise<DonateState> {
+  if (currency !== "CZK") return { error: "payment" };
+  if (!allow(`qr:${clientIp(await headers())}`, 30, 60_000)) return { error: "tooMany" };
+  try {
+    const project = await db.project(slug);
+    if (project?.status !== "active") return { error: "campaign" };
+    const bank = await bankTransfer(project.title.cs!, project.variableSymbol, amount);
+    return bank ? { bank } : { error: "payment" };
+  } catch (e) {
+    console.error("QR platbu se nepodařilo připravit", e);
+    return { error: "payment" };
+  }
+}
+
 export async function startDonation(_: DonateState, data: FormData): Promise<DonateState> {
   const parsed = Form.safeParse(Object.fromEntries(data));
   if (!parsed.success) return { error: "payment" };
@@ -37,6 +54,7 @@ export async function startDonation(_: DonateState, data: FormData): Promise<Don
 
   const amount = parseAmount(f.custom.trim() || f.preset, f.currency);
   if (amount === null) return { error: "amount" };
+  if (f.method === "qr") return bankQr(f.slug, f.currency, amount);
   if (!z.email().safeParse(f.email).success) return { error: "email" };
   if (f.receipt && (!f.receiptName || !f.receiptAddress)) return { error: "receipt" };
 
